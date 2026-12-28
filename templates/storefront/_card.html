@@ -1,15 +1,27 @@
 {# Reusable product card. Expects `p` = Product #}
-<a class="card" href="{{ p.get_absolute_url }}">
+<div class="card">
   <div class="thumb">
     {% if p.is_on_sale %}<span class="badge-sale">SALE</span>{% endif %}
     {% if p.is_featured %}<span class="badge-feat">★</span>{% endif %}
-    {% if p.primary_image %}
-      <img src="{{ p.primary_image.url }}" alt="{{ p.name }}" loading="lazy">
-    {% else %}
-      <div class="noimg">no image</div>
-    {% endif %}
+    <a class="thumb-link" href="{{ p.get_absolute_url }}">
+      {% if p.primary_image %}
+        <img src="{{ p.primary_image.url }}" alt="{{ p.name }}" loading="lazy">
+      {% else %}
+        <div class="noimg">no image</div>
+      {% endif %}
+    </a>
+    {% with dv=p.default_variant %}
+      {% if dv %}
+      <div class="card-actions">
+        <button type="button" class="qa-add" data-variant="{{ dv.id }}">🛒 Add to cart</button>
+        <button type="button" class="qa-buy" data-variant="{{ dv.id }}">Buy now</button>
+      </div>
+      {% else %}
+      <div class="card-actions"><span class="qa-oos">Out of stock</span></div>
+      {% endif %}
+    {% endwith %}
   </div>
-  <div class="body">
+  <a class="body" href="{{ p.get_absolute_url }}">
     <div class="cat">{{ p.category.name }}</div>
     <div class="name">{{ p.name }}</div>
     <div class="price">
@@ -24,5 +36,5 @@
         <i style="background:{{ c.hex_code }}" title="{{ c.name }}"></i>
       {% endfor %}
     </div>
-  </div>
-</a>
+  </a>
+</div>

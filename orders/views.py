@@ -1,4 +1,6 @@
 """Cart + checkout views (Phase 5)."""
+import re
+
 from django.contrib import messages
 from django.db import transaction
 from django.http import JsonResponse
@@ -119,14 +121,32 @@ def checkout(request):
             })
 
     if request.method == 'POST':
+        district = request.POST.get('district', '').strip()
+        thana = request.POST.get('thana', '').strip()
+        phone = request.POST.get('phone', '').strip()
+
+        # Server-side validation (the HTML pattern can be bypassed).
+        if not re.match(r'^(\+?880|0)1[3-9]\d{8}$', phone):
+            messages.error(request, 'Please enter a valid Bangladeshi mobile number (e.g. 01712345678).')
+            initial = {k: request.POST.get(k, '') for k in
+                       ('full_name', 'email', 'phone', 'shipping_address')}
+            initial['district'] = district
+            initial['thana'] = thana
+            return render(request, 'orders/checkout.html', {
+                'cart': cart, 'initial': initial,
+                'payment_methods': PaymentMethod.choices,
+            })
+
         with transaction.atomic():
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
                 full_name=request.POST.get('full_name', '').strip(),
                 email=request.POST.get('email', '').strip(),
-                phone=request.POST.get('phone', '').strip(),
+                phone=phone,
                 shipping_address=request.POST.get('shipping_address', '').strip(),
-                city=request.POST.get('city', '').strip(),
+                district=district,
+                thana=thana,
+                city=request.POST.get('city', '').strip() or district,
                 payment_method=request.POST.get('payment_method', PaymentMethod.COD),
                 note=request.POST.get('note', '').strip(),
                 shipping_fee=cart.shipping_fee,

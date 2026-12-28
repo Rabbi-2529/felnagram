@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Checkout — FelnaGram{% endblock %}
 
 {% block content %}
@@ -11,18 +12,29 @@
       <label>Full name *</label>
       <input name="full_name" required value="{{ initial.full_name|default:'' }}">
     </div>
+    <div class="field">
+      <label>Mobile number *</label>
+      <input name="phone" type="tel" required class="big-input" inputmode="numeric"
+             pattern="(\+?880|0)1[3-9]\d{8}" maxlength="14" placeholder="01XXXXXXXXX"
+             title="Enter a valid Bangladeshi mobile number, e.g. 01712345678"
+             value="{{ initial.phone|default:'' }}">
+      <small class="field-hint">Bangladeshi number only — e.g. 01712345678</small>
+    </div>
+    <div class="field"><label>Email</label>
+      <input name="email" type="email" value="{{ initial.email|default:'' }}"></div>
     <div class="row2">
-      <div class="field"><label>Phone *</label>
-        <input name="phone" required value="{{ initial.phone|default:'' }}"></div>
-      <div class="field"><label>Email</label>
-        <input name="email" type="email" value="{{ initial.email|default:'' }}"></div>
+      <div class="field"><label>District *</label>
+        <select name="district" id="district" required
+                data-init="{{ initial.district|default:'' }}" style="width:100%"></select></div>
+      <div class="field"><label>Thana / Upazila *</label>
+        <select name="thana" id="thana" required
+                data-init="{{ initial.thana|default:'' }}" style="width:100%"></select></div>
     </div>
     <div class="field">
-      <label>Shipping address *</label>
-      <textarea name="shipping_address" rows="3" required>{{ initial.shipping_address|default:'' }}</textarea>
+      <label>Street address / area *</label>
+      <textarea name="shipping_address" rows="3" required
+                placeholder="House / road / area, landmark…">{{ initial.shipping_address|default:'' }}</textarea>
     </div>
-    <div class="field"><label>City *</label>
-      <input name="city" required value="{{ initial.city|default:'' }}"></div>
 
     <h3>Payment</h3>
     {% for val, label in payment_methods %}
@@ -52,4 +64,33 @@
     <div class="row total"><span>Total</span><span>৳{{ cart.total }}</span></div>
   </aside>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/bd-geo.js' %}"></script>
+<script>
+  jQuery(function ($) {
+    var $d = $('#district'), $t = $('#thana');
+    var preD = $d.data('init'), preT = $t.data('init');
+
+    $d.append(new Option('', ''));
+    Object.keys(BD_GEO).sort().forEach(function (name) {
+      $d.append(new Option(name, name, false, name === preD));
+    });
+
+    function fillThana(selected) {
+      $t.empty().append(new Option('', ''));
+      (BD_GEO[$d.val()] || []).forEach(function (n) {
+        $t.append(new Option(n, n, false, n === selected));
+      });
+      $t.trigger('change');
+    }
+
+    $d.select2({ placeholder: 'Select district', width: '100%' });
+    $t.select2({ placeholder: 'Select thana / upazila', width: '100%' });
+
+    $d.on('change', function () { fillThana(); });
+    fillThana(preT);   // populate for any pre-selected district
+  });
+</script>
 {% endblock %}

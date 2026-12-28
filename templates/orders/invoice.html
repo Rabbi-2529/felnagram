@@ -47,7 +47,7 @@
   <h2>Billed to</h2>
   <div style="font-size:14px;color:#444;">
     {{ order.full_name }}<br>{{ order.phone }}{% if order.email %} · {{ order.email }}{% endif %}<br>
-    {{ order.shipping_address }}, {{ order.city }}
+    {{ order.shipping_address }}{% if order.thana %}, {{ order.thana }}{% endif %}, {{ order.district|default:order.city }}
   </div>
 
   <h2>Items</h2>

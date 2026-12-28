@@ -168,6 +168,32 @@
     window.fgSetCartBadge = function (n) {
       var b = document.getElementById('cart-badge'); if (b) b.textContent = n;
     };
+    window.URLS = { cartAdd: '{% url "orders:cart_add" %}', checkout: '{% url "orders:checkout" %}' };
+  </script>
+  <script>
+    // --- Quick add / buy-now from product cards (event-delegated) ---
+    jQuery(function ($) {
+      $(document).on('click', '.qa-add', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var $b = $(this), vid = $b.data('variant'); if (!vid) return;
+        $b.prop('disabled', true);
+        fgPost(window.URLS.cartAdd, { variant_id: vid, quantity: 1 }).then(function (res) {
+          if (res.ok && res.j.ok) { fgSetCartBadge(res.j.count); fgToast(res.j.message || 'Added to cart', true); }
+          else { fgToast((res.j && res.j.error) || 'Could not add.', false); }
+          $b.prop('disabled', false);
+        });
+      });
+      $(document).on('click', '.qa-buy', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var $b = $(this), vid = $b.data('variant'); if (!vid) return;
+        $b.prop('disabled', true).text('…');
+        fgPost(window.URLS.cartAdd, { variant_id: vid, quantity: 1 }).then(function (res) {
+          if (res.ok && res.j.ok) { window.location = window.URLS.checkout; }
+          else { fgToast((res.j && res.j.error) || 'Could not proceed.', false);
+                 $b.prop('disabled', false).text('Buy now'); }
+        });
+      });
+    });
   </script>
   <script>
     jQuery(function ($) {

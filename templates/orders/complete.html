@@ -15,7 +15,7 @@
     <tr><td>Payment</td><td>{{ order.get_payment_method_display }}
       {% if order.is_paid %}<span style="color:{{ BRAND.color_green }};font-weight:700;"> · Paid ✓</span>
       {% else %}<span style="color:{{ BRAND.color_red }};font-weight:700;"> · Unpaid</span>{% endif %}</td></tr>
-    <tr><td>Ship to</td><td>{{ order.full_name }}, {{ order.shipping_address }}, {{ order.city }}</td></tr>
+    <tr><td>Ship to</td><td>{{ order.full_name }}, {{ order.shipping_address }}{% if order.thana %}, {{ order.thana }}{% endif %}, {{ order.district|default:order.city }}</td></tr>
     <tr><td>Phone</td><td>{{ order.phone }}</td></tr>
   </table>
 

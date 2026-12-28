@@ -36,6 +36,8 @@ class Order(models.Model):
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=30)
     shipping_address = models.TextField()
+    district = models.CharField(max_length=60, blank=True)
+    thana = models.CharField(max_length=60, blank=True)
     city = models.CharField(max_length=60)
 
     # Money

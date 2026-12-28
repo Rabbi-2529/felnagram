@@ -235,6 +235,16 @@ class Product(TimeStamped):
         return sum(v.stock for v in self.variants.all())
 
     @property
+    def default_variant(self):
+        """First in-stock (else first) active variant — for quick add from cards.
+        Uses the prefetched variant cache, so no extra query in list views."""
+        vs = [v for v in self.variants.all() if getattr(v, 'is_active', True)]
+        for v in vs:
+            if v.stock > 0:
+                return v
+        return vs[0] if vs else None
+
+    @property
     def primary_image(self):
         img = self.images.filter(is_primary=True).first() or self.images.first()
         return img.image if img else None

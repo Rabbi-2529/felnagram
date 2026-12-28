@@ -13,7 +13,7 @@ Subtotal : {{ order.subtotal }} Tk
 Shipping : {{ order.shipping_fee }} Tk
 Total    : {{ order.total }} Tk
 
-Ship to: {{ order.shipping_address }}, {{ order.city }}
+Ship to: {{ order.shipping_address }}{% if order.thana %}, {{ order.thana }}{% endif %}, {{ order.district|default:order.city }}
 
 We'll email you again when your order status changes.
 
