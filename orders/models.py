@@ -40,6 +40,8 @@ class Order(models.Model):
 
     # Money
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    coupon_code = models.CharField(max_length=30, blank=True)
     shipping_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
@@ -67,7 +69,8 @@ class Order(models.Model):
 
     def recalc(self, save=True):
         self.subtotal = sum((i.line_total for i in self.items.all()), Decimal('0'))
-        self.total = self.subtotal + (self.shipping_fee or Decimal('0'))
+        self.total = (self.subtotal - (self.discount or Decimal('0'))
+                      + (self.shipping_fee or Decimal('0')))
         if save:
             self.save(update_fields=['subtotal', 'total'])
         return self.total
@@ -75,6 +78,51 @@ class Order(models.Model):
     @property
     def item_count(self):
         return sum(i.quantity for i in self.items.all())
+
+
+class Coupon(models.Model):
+    """Discount code applied at cart/checkout (Phase 10)."""
+
+    class Kind(models.TextChoices):
+        PERCENT = 'percent', 'Percentage'
+        FIXED = 'fixed', 'Fixed amount'
+
+    code = models.CharField(max_length=30, unique=True)
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PERCENT)
+    value = models.DecimalField(max_digits=10, decimal_places=2,
+                                help_text='Percent (e.g. 10) or fixed Taka amount.')
+    min_spend = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    active = models.BooleanField(default=True)
+    valid_from = models.DateTimeField(null=True, blank=True)
+    valid_to = models.DateTimeField(null=True, blank=True)
+    max_uses = models.PositiveIntegerField(default=0, help_text='0 = unlimited.')
+    used_count = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return self.code
+
+    def is_valid(self, subtotal, now=None):
+        from django.utils import timezone
+        now = now or timezone.now()
+        if not self.active:
+            return False, 'This code is no longer active.'
+        if self.valid_from and now < self.valid_from:
+            return False, 'This code is not active yet.'
+        if self.valid_to and now > self.valid_to:
+            return False, 'This code has expired.'
+        if self.max_uses and self.used_count >= self.max_uses:
+            return False, 'This code has reached its usage limit.'
+        if subtotal < self.min_spend:
+            return False, f'Spend at least {self.min_spend} Tk to use this code.'
+        return True, ''
+
+    def discount_for(self, subtotal):
+        from decimal import Decimal
+        if self.kind == self.Kind.PERCENT:
+            d = (subtotal * self.value / Decimal('100'))
+        else:
+            d = self.value
+        return min(d, subtotal).quantize(Decimal('0.01'))
 
 
 class PaymentStatus(models.TextChoices):

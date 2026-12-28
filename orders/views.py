@@ -20,6 +20,7 @@ def _cart_json(cart):
         'ok': True,
         'count': len(cart),
         'subtotal': f'{cart.subtotal:.2f}',
+        'discount': f'{cart.discount:.2f}',
         'shipping': f'{cart.shipping_fee:.2f}',
         'total': f'{cart.total:.2f}',
     }
@@ -72,6 +73,33 @@ def cart_detail(request):
     return render(request, 'orders/cart.html', {'cart': Cart(request)})
 
 
+def coupon_apply(request):
+    if request.method != 'POST':
+        return JsonResponse({'ok': False}, status=405)
+    from .models import Coupon
+    code = request.POST.get('code', '').strip()
+    cart = Cart(request)
+    coupon = Coupon.objects.filter(code__iexact=code).first()
+    if not coupon:
+        return JsonResponse({'ok': False, 'error': 'Invalid code.'}, status=400)
+    ok, msg = coupon.is_valid(cart.subtotal)
+    if not ok:
+        return JsonResponse({'ok': False, 'error': msg}, status=400)
+    cart.apply_coupon(coupon.code)
+    data = _cart_json(cart)
+    data['discount'] = f'{cart.discount:.2f}'
+    data['code'] = coupon.code
+    return JsonResponse(data)
+
+
+def coupon_remove(request):
+    cart = Cart(request)
+    cart.clear_coupon()
+    data = _cart_json(cart)
+    data['discount'] = '0.00'
+    return JsonResponse(data)
+
+
 def checkout(request):
     cart = Cart(request)
     if len(cart) == 0:
@@ -102,7 +130,14 @@ def checkout(request):
                 payment_method=request.POST.get('payment_method', PaymentMethod.COD),
                 note=request.POST.get('note', '').strip(),
                 shipping_fee=cart.shipping_fee,
+                discount=cart.discount,
+                coupon_code=cart.coupon_code or '',
             )
+            # Count the coupon use.
+            applied = cart.coupon
+            if applied and cart.discount > 0:
+                type(applied).objects.filter(pk=applied.pk).update(
+                    used_count=applied.used_count + 1)
             # Snapshot each line + decrement stock
             for row in cart:
                 v = row['variant']

@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Order, OrderItem, Payment
+from .models import Coupon, Order, OrderItem, Payment
 
 
 class OrderItemInline(admin.TabularInline):
@@ -69,6 +69,15 @@ class OrderAdmin(admin.ModelAdmin):
         for o in queryset:
             o.status = 'delivered'
             o.save()
+
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ('code', 'kind', 'value', 'min_spend', 'active',
+                    'used_count', 'max_uses', 'valid_to')
+    list_filter = ('active', 'kind')
+    search_fields = ('code',)
+    list_editable = ('active',)
 
 
 @admin.register(Payment)

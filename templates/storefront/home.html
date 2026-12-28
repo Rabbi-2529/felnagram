@@ -2,10 +2,13 @@
 
 {% block content %}
 <section class="hero">
+  <span class="pill-tag">✦ New season · 2026</span>
   <h1>Fabric &amp; fashion,<br>woven for <span style="color:{{ BRAND.color_red }}">you</span>.</h1>
-  <p>From everyday cotton to festive silk — explore {{ BRAND.name_part1 }}{{ BRAND.name_part2 }}'s
+  <p>From everyday cotton to festive silk — explore
+     <strong><span style="color:{{ BRAND.color_red }}">{{ BRAND.name_part1 }}</span><span style="color:{{ BRAND.color_green }}">{{ BRAND.name_part2 }}</span></strong>'s
      curated collection of clothing and fabric by the yard.</p>
   <a class="btn" href="{% url 'storefront:product_list' %}">Shop the collection</a>
+  <a class="btn ghost" href="{% url 'storefront:product_list' %}?sort=newest" style="margin-left:10px;">New arrivals</a>
 </section>
 
 {% if departments %}

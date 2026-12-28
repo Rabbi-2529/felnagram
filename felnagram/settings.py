@@ -51,6 +51,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.gzip.GZipMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -147,10 +148,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Felnagram branding  ("felna" = red, "gram" = green)
 # ---------------------------------------------------------------------------
 FELNAGRAM_BRAND = {
-    'name_part1': 'felna',
-    'name_part2': 'gram',
-    'color_red': '#E01E37',    # felna
-    'color_green': '#1DB954',   # gram
+    'name_part1': 'Felna',      # capital F
+    'name_part2': 'Gram',       # capital G
+    'color_red': '#F0184C',     # felna — vivid raspberry
+    'color_green': '#10B981',   # gram  — emerald
+    'color_accent': '#F6A609',  # gold accent
     'tagline': 'Fabric & Fashion',
 }
 
@@ -170,9 +172,55 @@ CACHES = {
     }
 }
 
-# Email — dev prints password-reset mails to the console.
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'felnagram <no-reply@felnagram.test>'
+# Email — dev prints mail to the console; set SMTP vars in prod.
+if os.environ.get('EMAIL_HOST'):
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ['EMAIL_HOST']
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '1') == '1'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', 'FelnaGram <no-reply@felnagram.test>')
 
-# Flat shipping fee (Taka) used at checkout until Phase 7 shipping rules.
-SHIPPING_FLAT_FEE = 60
+# Flat shipping fee (Taka) used at checkout.
+SHIPPING_FLAT_FEE = int(os.environ.get('SHIPPING_FLAT_FEE', 60))
+
+
+# ---------------------------------------------------------------------------
+# Production configuration (Phase 9) — driven by environment variables.
+# ---------------------------------------------------------------------------
+# Database: use DATABASE_URL (e.g. postgres://...) in prod, else SQLite.
+_database_url = os.environ.get('DATABASE_URL')
+if _database_url:
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.parse(
+        _database_url, conn_max_age=600, ssl_require=False)
+
+# Static files: WhiteNoise compressed+hashed storage in production.
+if not DEBUG:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        },
+    }
+
+# CSRF trusted origins (comma-separated https URLs) for the deployed domain(s).
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o
+]
+
+# Security hardening — on automatically once DEBUG is off.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', '1') == '1'
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', 31536000))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'

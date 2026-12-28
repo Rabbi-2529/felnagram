@@ -6,12 +6,14 @@
 - live_search     : JSON endpoint for the Select2 AJAX search box
 - product_detail  : full product page (gallery, colour/size picker, size chart)
 """
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Max, Min, Q
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import (
-    Category, Color, Department, FabricType, Product, Size,
+    Category, Color, Department, FabricType, Product, Review, Size,
 )
 
 
@@ -161,5 +163,25 @@ def product_detail(request, slug):
         'related': related,
         'in_wishlist': (request.user.is_authenticated and
                         request.user.wishlist.filter(product=product).exists()),
+        'reviews': product.reviews.filter(is_approved=True).select_related('user'),
+        'user_review': (product.reviews.filter(user=request.user).first()
+                        if request.user.is_authenticated else None),
     }
     return render(request, 'storefront/product_detail.html', context)
+
+
+@login_required
+def add_review(request, slug):
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    if request.method == 'POST':
+        rating = max(1, min(5, int(request.POST.get('rating', 5))))
+        Review.objects.update_or_create(
+            product=product, user=request.user,
+            defaults={
+                'rating': rating,
+                'title': request.POST.get('title', '').strip()[:120],
+                'body': request.POST.get('body', '').strip(),
+            },
+        )
+        messages.success(request, 'Thanks for your review!')
+    return redirect(product.get_absolute_url() + '#reviews')

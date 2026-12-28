@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}{{ product.meta_title|default:product.name }} — felnagram{% endblock %}
+{% block title %}{{ product.meta_title|default:product.name }} — FelnaGram{% endblock %}
 {% block meta_description %}{{ product.meta_description|default:product.short_description|default:product.name }}{% endblock %}
 {% block og_type %}product{% endblock %}
-{% block og_title %}{{ product.name }} — felnagram{% endblock %}
+{% block og_title %}{{ product.name }} — FelnaGram{% endblock %}
 {% block og_description %}{{ product.short_description|default:product.name }} · ৳{{ product.current_price }}{% endblock %}
 {% block og_image %}{% if product.primary_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.primary_image.url }}">{% endif %}{% endblock %}
 
@@ -79,7 +79,8 @@
         <input id="qty-input" type="number" value="1" min="1">
         <button type="button" onclick="fgQty(1)">+</button>
       </div>
-      <button class="btn" id="add-btn" disabled style="opacity:.5;cursor:not-allowed;">Add to cart</button>
+      <button class="btn ghost" id="add-btn" disabled style="opacity:.5;cursor:not-allowed;">Add to cart</button>
+      <button class="btn" id="buy-btn" disabled style="opacity:.5;cursor:not-allowed;">Buy now</button>
       <button class="wish-btn {% if in_wishlist %}on{% endif %}" id="wish-btn"
               data-product="{{ product.id }}" title="Wishlist">
         {% if in_wishlist %}♥{% else %}♡{% endif %}
@@ -112,6 +113,48 @@
   </div>
 </div>
 {% endif %}
+
+<!-- Reviews -->
+<section class="section reviews" id="reviews">
+  <div class="section-head"><h2><span class="bar"></span>Ratings &amp; reviews</h2></div>
+
+  {% if product.review_count %}
+    <div class="rating-summary">
+      <span class="big">{{ product.avg_rating }}</span>
+      <span class="stars">{% for s in product.rating_stars %}★{% endfor %}</span>
+      <span style="color:var(--muted);">· {{ product.review_count }} review{{ product.review_count|pluralize }}</span>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No reviews yet — be the first to review this product.</p>
+  {% endif %}
+
+  {% for r in reviews %}
+    <div class="review">
+      <div class="stars">{% for s in r.stars %}★{% endfor %}<span class="off">{% for s in r.empty_stars %}★{% endfor %}</span></div>
+      <div class="who">{{ r.title|default:"Review" }} <span class="when">— {{ r.user.first_name|default:r.user.username }}, {{ r.created_at|date:"d M Y" }}</span></div>
+      {% if r.body %}<p style="margin:6px 0 0;color:#444;">{{ r.body }}</p>{% endif %}
+    </div>
+  {% endfor %}
+
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'storefront:add_review' product.slug %}" class="review-form">
+      {% csrf_token %}
+      <strong>{% if user_review %}Update your review{% else %}Write a review{% endif %}</strong>
+      <div class="star-pick" style="margin:10px 0;">
+        {% for i in "54321"|make_list %}
+          <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}"
+                 {% if user_review and user_review.rating|stringformat:'s' == i %}checked{% elif not user_review and i == '5' %}checked{% endif %}>
+          <label for="star{{ i }}">★</label>
+        {% endfor %}
+      </div>
+      <div class="field"><input name="title" placeholder="Title (optional)" value="{{ user_review.title|default:'' }}"></div>
+      <div class="field"><textarea name="body" rows="3" placeholder="Share your thoughts…">{{ user_review.body|default:'' }}</textarea></div>
+      <button class="btn" type="submit">{% if user_review %}Update review{% else %}Submit review{% endif %}</button>
+    </form>
+  {% else %}
+    <p style="margin-top:14px;"><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color:var(--gram-green);font-weight:600;">Sign in</a> to write a review.</p>
+  {% endif %}
+</section>
 
 <!-- Related -->
 {% if related %}
@@ -147,20 +190,24 @@
       });
       updateStock();
     }
+    function setBtns(enabled) {
+      $('#add-btn, #buy-btn').prop('disabled', !enabled)
+        .css({opacity: enabled ? 1 : .5, cursor: enabled ? 'pointer' : 'not-allowed'});
+    }
     function updateStock() {
-      var $line = $('#stock-line'), $btn = $('#add-btn');
+      var $line = $('#stock-line');
       if (selColor && selSize) {
         var qty = STOCK[selColor + '-' + selSize] || 0;
         if (qty > 0) {
           $line.html('<span class="in-stock">● In stock — ' + qty + ' available</span>');
-          $btn.prop('disabled', false).css({opacity:1, cursor:'pointer'});
+          setBtns(true);
           return;
         }
         $line.html('<span class="out-stock">● Out of stock in this combination</span>');
       } else {
         $line.text('Select a colour and size.');
       }
-      $btn.prop('disabled', true).css({opacity:.5, cursor:'not-allowed'});
+      setBtns(false);
     }
 
     $color.on('click', function () {
@@ -176,16 +223,31 @@
       updateStock();
     });
 
+    function selectedVariant() {
+      if (!selColor || !selSize) return null;
+      return VARIANTS[selColor + '-' + selSize] || null;
+    }
+    function currentQty() { return parseInt($('#qty-input').val()) || 1; }
+
     // Add to cart
     $('#add-btn').on('click', function () {
-      if (!selColor || !selSize) return;
-      var vid = VARIANTS[selColor + '-' + selSize];
-      var qty = parseInt($('#qty-input').val()) || 1;
-      if (!vid) return;
-      fgPost('{% url "orders:cart_add" %}', { variant_id: vid, quantity: qty })
+      var vid = selectedVariant(); if (!vid) return;
+      fgPost('{% url "orders:cart_add" %}', { variant_id: vid, quantity: currentQty() })
         .then(function (res) {
           if (res.ok && res.j.ok) { fgSetCartBadge(res.j.count); fgToast(res.j.message, true); }
           else { fgToast((res.j && res.j.error) || 'Could not add.', false); }
+        });
+    });
+
+    // Buy now — add then go straight to checkout
+    $('#buy-btn').on('click', function () {
+      var vid = selectedVariant(); if (!vid) return;
+      $(this).prop('disabled', true).text('…');
+      fgPost('{% url "orders:cart_add" %}', { variant_id: vid, quantity: currentQty() })
+        .then(function (res) {
+          if (res.ok && res.j.ok) { window.location = '{% url "orders:checkout" %}'; }
+          else { fgToast((res.j && res.j.error) || 'Could not proceed.', false);
+                 $('#buy-btn').prop('disabled', false).text('Buy now'); }
         });
     });
 

@@ -10,9 +10,11 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from django.contrib.auth.models import User
+
 from catalog.models import (
     Brand, Category, Color, Department, FabricType, Product, ProductVariant,
-    Size, SizeChart,
+    Review, Size, SizeChart,
 )
 
 DEPARTMENTS = ['Men', 'Women', 'Kids']
@@ -114,8 +116,30 @@ class Command(BaseCommand):
                         },
                     )
 
+        # Demo coupons
+        from orders.models import Coupon
+        Coupon.objects.get_or_create(
+            code='WELCOME10', defaults={'kind': 'percent', 'value': 10, 'min_spend': 500})
+        Coupon.objects.get_or_create(
+            code='FELNA200', defaults={'kind': 'fixed', 'value': 200, 'min_spend': 1500})
+
+        # Demo reviews from a demo customer
+        demo_user, _ = User.objects.get_or_create(
+            username='demo_customer', defaults={'first_name': 'Rima', 'email': 'rima@x.test'})
+        sample = [
+            (5, 'Lovely fabric', 'Soft, true to the photos, and arrived quickly.'),
+            (4, 'Good value', 'Nice quality for the price. Colour slightly lighter.'),
+            (5, 'Will buy again', 'Perfect fit and great stitching.'),
+        ]
+        for p in Product.objects.all()[:12]:
+            rating, title, body = random.choice(sample)
+            Review.objects.get_or_create(
+                product=p, user=demo_user,
+                defaults={'rating': rating, 'title': title, 'body': body})
+
         self.stdout.write(self.style.SUCCESS(
             f'Done. {created} new products created '
             f'({Product.objects.count()} total, '
-            f'{ProductVariant.objects.count()} variants).'
+            f'{ProductVariant.objects.count()} variants, '
+            f'{Coupon.objects.count()} coupons, {Review.objects.count()} reviews).'
         ))

@@ -240,6 +240,20 @@ class Product(TimeStamped):
         return img.image if img else None
 
     @property
+    def avg_rating(self):
+        approved = [r.rating for r in self.reviews.all() if r.is_approved]
+        return round(sum(approved) / len(approved), 1) if approved else 0
+
+    @property
+    def review_count(self):
+        return sum(1 for r in self.reviews.all() if r.is_approved)
+
+    @property
+    def rating_stars(self):
+        """Rounded full-star count for simple display."""
+        return range(int(round(self.avg_rating)))
+
+    @property
     def available_colors(self):
         """Distinct colours across active variants (for swatch previews)."""
         seen, out = set(), []
@@ -305,3 +319,29 @@ class ProductVariant(TimeStamped):
     @property
     def in_stock(self):
         return self.stock > 0
+
+
+class Review(TimeStamped):
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(
+        'auth.User', on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveSmallIntegerField(default=5)  # 1..5
+    title = models.CharField(max_length=120, blank=True)
+    body = models.TextField(blank=True)
+    is_approved = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = [('product', 'user')]
+
+    def __str__(self):
+        return f'{self.rating}★ by {self.user} on {self.product}'
+
+    @property
+    def stars(self):
+        return range(self.rating)
+
+    @property
+    def empty_stars(self):
+        return range(5 - self.rating)

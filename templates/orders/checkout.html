@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Checkout — felnagram{% endblock %}
+{% block title %}Checkout — FelnaGram{% endblock %}
 
 {% block content %}
 <h1 style="margin:24px 0 8px;">Checkout</h1>
@@ -47,6 +47,7 @@
       </div>
     {% endfor %}
     <div class="row" style="border-top:1px solid var(--line);padding-top:10px;"><span>Subtotal</span><span>৳{{ cart.subtotal }}</span></div>
+    {% if cart.discount %}<div class="row discount"><span>Discount{% if cart.coupon_code %} ({{ cart.coupon_code }}){% endif %}</span><span style="color:var(--gram-green-dark);font-weight:700;">−৳{{ cart.discount }}</span></div>{% endif %}
     <div class="row"><span>Shipping</span><span>৳{{ cart.shipping_fee }}</span></div>
     <div class="row total"><span>Total</span><span>৳{{ cart.total }}</span></div>
   </aside>

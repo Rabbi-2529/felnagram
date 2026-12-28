@@ -1,9 +1,9 @@
 Hi {{ order.full_name }},
 
-Your felnagram order {{ order.order_number }} has a new status:
+Your FelnaGram order {{ order.order_number }} has a new status:
 
     {{ order.get_status_display }}
 
 You can view your order any time from your account.
 
-— felnagram · Fabric & Fashion
+— FelnaGram · Fabric & Fashion

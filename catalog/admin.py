@@ -8,7 +8,7 @@ from django.utils.html import format_html
 
 from .models import (
     Brand, Category, Color, Department, FabricType, Product, ProductImage,
-    ProductVariant, Size, SizeChart,
+    ProductVariant, Review, Size, SizeChart,
 )
 
 
@@ -159,6 +159,24 @@ class ProductAdmin(admin.ModelAdmin):
             '<span style="background:{};color:#fff;padding:2px 8px;'
             'border-radius:10px;font-size:11px;">{}</span>', color, total,
         )
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('product', 'user', 'rating', 'title', 'is_approved', 'created_at')
+    list_filter = ('is_approved', 'rating', 'created_at')
+    search_fields = ('product__name', 'user__username', 'title', 'body')
+    list_editable = ('is_approved',)
+    autocomplete_fields = ('product', 'user')
+    actions = ['approve', 'unapprove']
+
+    @admin.action(description='Approve selected reviews')
+    def approve(self, request, queryset):
+        queryset.update(is_approved=True)
+
+    @admin.action(description='Unapprove selected reviews')
+    def unapprove(self, request, queryset):
+        queryset.update(is_approved=False)
 
 
 @admin.register(ProductVariant)

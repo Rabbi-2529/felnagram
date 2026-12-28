@@ -39,6 +39,7 @@ class Cart:
 
     def clear(self):
         self.session[settings.CART_SESSION_ID] = {}
+        self.session.pop('coupon', None)
         self.session.modified = True
 
     def _variants(self):
@@ -68,6 +69,35 @@ class Cart:
     def shipping_fee(self):
         return Decimal(settings.SHIPPING_FLAT_FEE) if self.cart else Decimal('0')
 
+    # --- Coupons (Phase 10) ---
+    @property
+    def coupon_code(self):
+        return self.session.get('coupon')
+
+    @property
+    def coupon(self):
+        from .models import Coupon
+        code = self.coupon_code
+        if not code:
+            return None
+        return Coupon.objects.filter(code=code).first()
+
+    def apply_coupon(self, code):
+        self.session['coupon'] = code
+        self.session.modified = True
+
+    def clear_coupon(self):
+        self.session.pop('coupon', None)
+        self.session.modified = True
+
+    @property
+    def discount(self):
+        c = self.coupon
+        if not c:
+            return Decimal('0')
+        ok, _ = c.is_valid(self.subtotal)
+        return c.discount_for(self.subtotal) if ok else Decimal('0')
+
     @property
     def total(self):
-        return self.subtotal + self.shipping_fee
+        return self.subtotal - self.discount + self.shipping_fee

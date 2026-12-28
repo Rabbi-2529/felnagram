@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Order {{ order.order_number }} — felnagram{% endblock %}
+{% block title %}Order {{ order.order_number }} — FelnaGram{% endblock %}
 
 {% block content %}
 <div class="panel" style="max-width:720px;margin:40px auto;">
@@ -27,6 +27,7 @@
     </div>
   {% endfor %}
   <div class="row" style="display:flex;justify-content:space-between;padding:8px 0;"><span>Subtotal</span><span>৳{{ order.subtotal }}</span></div>
+  {% if order.discount %}<div class="row" style="display:flex;justify-content:space-between;padding:8px 0;color:{{ BRAND.color_green }};"><span>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><span>−৳{{ order.discount }}</span></div>{% endif %}
   <div class="row" style="display:flex;justify-content:space-between;padding:8px 0;"><span>Shipping</span><span>৳{{ order.shipping_fee }}</span></div>
   <div class="row" style="display:flex;justify-content:space-between;padding:10px 0;font-weight:800;font-size:18px;"><span>Total</span><span>৳{{ order.total }}</span></div>
 

@@ -3,13 +3,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Invoice {{ order.order_number }} — felnagram</title>
+  <title>Invoice {{ order.order_number }} — FelnaGram</title>
   <style>
     body { font-family: system-ui, "Segoe UI", Arial, sans-serif; color:#1a1a1a; margin:0; padding:40px; }
     .inv { max-width:760px; margin:0 auto; }
-    .head { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #E01E37; padding-bottom:18px; }
+    .head { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #F0184C; padding-bottom:18px; }
     .logo { font-weight:800; font-size:30px; }
-    .logo .p1 { color:#E01E37; } .logo .p2 { color:#1DB954; }
+    .logo .p1 { color:#F0184C; } .logo .p2 { color:#10B981; }
     .meta { text-align:right; font-size:14px; color:#555; }
     h2 { font-size:15px; margin:24px 0 8px; }
     table { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
@@ -33,7 +33,7 @@
 
   <div class="head">
     <div>
-      <div class="logo"><span class="p1">felna</span><span class="p2">gram</span></div>
+      <div class="logo"><span class="p1">Felna</span><span class="p2">Gram</span></div>
       <div style="color:#888;font-size:13px;">Fabric &amp; Fashion</div>
     </div>
     <div class="meta">
@@ -69,12 +69,13 @@
 
   <div class="totals">
     <div class="row"><span>Subtotal</span><span>৳{{ order.subtotal }}</span></div>
+    {% if order.discount %}<div class="row"><span>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><span>−৳{{ order.discount }}</span></div>{% endif %}
     <div class="row"><span>Shipping</span><span>৳{{ order.shipping_fee }}</span></div>
     <div class="row grand"><span>Total</span><span>৳{{ order.total }}</span></div>
     <div class="row" style="color:#888;"><span>Payment</span><span>{{ order.get_payment_method_display }}</span></div>
   </div>
 
-  <p style="text-align:center;color:#aaa;font-size:12px;margin-top:40px;">Thank you for shopping with felnagram.</p>
+  <p style="text-align:center;color:#aaa;font-size:12px;margin-top:40px;">Thank you for shopping with FelnaGram.</p>
 </div>
 </body>
 </html>

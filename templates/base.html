@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ BRAND.name_part1 }}{{ BRAND.name_part2 }} — {{ BRAND.tagline }}{% endblock %}</title>
   {% block meta %}
-  <meta name="description" content="{% block meta_description %}felnagram — curated fabric & fashion: clothing and fabric by the yard for men, women and kids.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}FelnaGram — curated fabric & fashion: clothing and fabric by the yard for men, women and kids.{% endblock %}">
   <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-  <meta property="og:site_name" content="felnagram">
+  <meta property="og:site_name" content="FelnaGram">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}felnagram — Fabric & Fashion{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}FelnaGram — Fabric & Fashion{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Curated fabric & fashion for everyone.{% endblock %}">
   <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   {% block og_image %}{% endblock %}
@@ -63,7 +63,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <strong><span style="color:{{ BRAND.color_red }}">felna</span><span style="color:{{ BRAND.color_green }}">gram</span></strong>
+      <strong><span style="color:{{ BRAND.color_red }}">{{ BRAND.name_part1 }}</span><span style="color:{{ BRAND.color_green }}">{{ BRAND.name_part2 }}</span></strong>
       — {{ BRAND.tagline }}. Demo store built in phases. &copy; 2026.
     </div>
   </footer>
@@ -105,10 +105,14 @@
         },
         templateResult: function (item) {
           if (!item.id) return item.text;
-          var img = item.image ? '<img src="' + item.image + '">' : '';
+          var img = item.image
+            ? '<img src="' + item.image + '">'
+            : '<img src="data:image/svg+xml;utf8,' +
+              encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'44\' height=\'54\'><rect width=\'44\' height=\'54\' fill=\'%23f0f0f4\'/></svg>') + '">';
           return $('<div class="s2-result">' + img +
             '<div class="s2-meta"><div>' + item.text + '</div>' +
-            '<small>' + (item.category || '') + ' · ৳' + item.price + '</small></div></div>');
+            '<small>৳' + item.price + ' <span class="s2-cat">· ' + (item.category || '') + '</span></small>' +
+            '</div></div>');
         },
         templateSelection: item => item.text || item.placeholder,
       }).on('select2:select', function (e) {

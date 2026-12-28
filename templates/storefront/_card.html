@@ -16,6 +16,9 @@
       ৳{{ p.current_price }}
       {% if p.is_on_sale %}<s>৳{{ p.price }}</s>{% endif %}
     </div>
+    {% if p.review_count %}
+    <div class="rating"><span class="stars">★</span> {{ p.avg_rating }} ({{ p.review_count }})</div>
+    {% endif %}
     <div class="swatches">
       {% for c in p.available_colors|slice:":5" %}
         <i style="background:{{ c.hex_code }}" title="{{ c.name }}"></i>

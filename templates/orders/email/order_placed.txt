@@ -1,6 +1,6 @@
 Hi {{ order.full_name }},
 
-Thank you for shopping with felnagram! We've received your order.
+Thank you for shopping with FelnaGram! We've received your order.
 
 Order number : {{ order.order_number }}
 Payment       : {{ order.get_payment_method_display }}{% if order.is_paid %} (paid){% endif %}
@@ -17,4 +17,4 @@ Ship to: {{ order.shipping_address }}, {{ order.city }}
 
 We'll email you again when your order status changes.
 
-— felnagram · Fabric & Fashion
+— FelnaGram · Fabric & Fashion

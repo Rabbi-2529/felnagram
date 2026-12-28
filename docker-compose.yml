@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: felnagram
+      POSTGRES_USER: felnagram
+      POSTGRES_PASSWORD: felnagram
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U felnagram"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn felnagram.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    environment:
+      FELNAGRAM_SECRET_KEY: ${FELNAGRAM_SECRET_KEY:-dev-only-change-me}
+      FELNAGRAM_DEBUG: "0"
+      FELNAGRAM_ALLOWED_HOSTS: ${FELNAGRAM_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DATABASE_URL: postgres://felnagram:felnagram@db:5432/felnagram
+      SECURE_SSL_REDIRECT: "0"
+    volumes:
+      - media:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

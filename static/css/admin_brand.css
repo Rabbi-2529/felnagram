@@ -1,8 +1,8 @@
 /* Felnagram admin theme — felna (red) + gram (green) */
 :root {
-  --felna-red: #E01E37;
-  --gram-green: #1DB954;
-  --felna-red-dark: #b3182c;
+  --felna-red: #F0184C;
+  --gram-green: #10B981;
+  --felna-red-dark: #C70E3C;
 }
 
 /* Header bar */
