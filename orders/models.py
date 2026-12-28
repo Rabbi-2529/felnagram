@@ -47,6 +47,8 @@ class Order(models.Model):
         max_length=10, choices=PaymentMethod.choices, default=PaymentMethod.COD)
     status = models.CharField(
         max_length=12, choices=OrderStatus.choices, default=OrderStatus.PENDING)
+    is_paid = models.BooleanField(default=False)
+    paid_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField(max_length=300, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -73,6 +75,34 @@ class Order(models.Model):
     @property
     def item_count(self):
         return sum(i.quantity for i in self.items.all())
+
+
+class PaymentStatus(models.TextChoices):
+    INITIATED = 'initiated', 'Initiated'
+    SUCCESS = 'success', 'Success'
+    FAILED = 'failed', 'Failed'
+    CANCELLED = 'cancelled', 'Cancelled'
+
+
+class Payment(models.Model):
+    """A payment attempt against an order (sandbox gateway in dev)."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='payments')
+    gateway = models.CharField(max_length=40, default='sandbox')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    transaction_id = models.CharField(max_length=64, unique=True)
+    status = models.CharField(
+        max_length=12, choices=PaymentStatus.choices,
+        default=PaymentStatus.INITIATED)
+    raw_response = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.transaction_id} ({self.status})'
 
 
 class OrderItem(models.Model):

@@ -1,14 +1,18 @@
 """Cart + checkout views (Phase 5)."""
-from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from catalog.models import ProductVariant
 
+from . import emails
 from .cart import Cart
-from .models import Order, OrderItem, PaymentMethod
+from .models import (
+    Order, OrderItem, OrderStatus, Payment, PaymentMethod, PaymentStatus,
+)
+from .payments import get_gateway
 
 
 def _cart_json(cart):
@@ -113,6 +117,15 @@ def checkout(request):
             order.recalc()
 
         cart.clear()
+
+        # Online payment -> hand off to the (sandbox) gateway before confirming.
+        if order.payment_method == PaymentMethod.ONLINE:
+            gateway = get_gateway()
+            pay_url = gateway.initiate(order, request)
+            return redirect(pay_url)
+
+        # Cash on delivery -> confirm immediately.
+        emails.send_order_placed(order)
         messages.success(request, f'Order {order.order_number} placed!')
         return redirect('orders:complete', order_number=order.order_number)
 
@@ -129,3 +142,38 @@ def order_complete(request, order_number):
         if not request.user.is_staff:
             return redirect('storefront:home')
     return render(request, 'orders/complete.html', {'order': order})
+
+
+# ---------------------------------------------------------------- payments
+def pay_sandbox(request, txn):
+    """Fake hosted gateway page — a real provider hosts this themselves."""
+    payment = get_object_or_404(
+        Payment.objects.select_related('order'), transaction_id=txn)
+    return render(request, 'orders/pay_sandbox.html', {'payment': payment})
+
+
+def payment_callback(request, txn):
+    """Gateway returns the customer here (success or cancel)."""
+    result = request.GET.get('result')
+    gateway = get_gateway()
+    payment = gateway.mark(txn, success=(result == 'success'))
+    order = payment.order
+
+    if payment.status == PaymentStatus.SUCCESS:
+        order.is_paid = True
+        order.paid_at = timezone.now()
+        order.status = OrderStatus.CONFIRMED
+        order.save(update_fields=['is_paid', 'paid_at', 'status'])
+        emails.send_order_placed(order)
+        messages.success(request, f'Payment received — order {order.order_number} confirmed!')
+        return redirect('orders:complete', order_number=order.order_number)
+
+    messages.error(request, 'Payment was cancelled or failed. Your order is unpaid.')
+    return redirect('orders:complete', order_number=order.order_number)
+
+
+def invoice(request, order_number):
+    order = get_object_or_404(Order, order_number=order_number)
+    if order.user and order.user != request.user and not request.user.is_staff:
+        return redirect('storefront:home')
+    return render(request, 'orders/invoice.html', {'order': order})

@@ -12,7 +12,9 @@
   <table class="spec-table" style="margin-top:24px;">
     <tr><td>Order number</td><td><strong>{{ order.order_number }}</strong></td></tr>
     <tr><td>Status</td><td>{{ order.get_status_display }}</td></tr>
-    <tr><td>Payment</td><td>{{ order.get_payment_method_display }}</td></tr>
+    <tr><td>Payment</td><td>{{ order.get_payment_method_display }}
+      {% if order.is_paid %}<span style="color:{{ BRAND.color_green }};font-weight:700;"> · Paid ✓</span>
+      {% else %}<span style="color:{{ BRAND.color_red }};font-weight:700;"> · Unpaid</span>{% endif %}</td></tr>
     <tr><td>Ship to</td><td>{{ order.full_name }}, {{ order.shipping_address }}, {{ order.city }}</td></tr>
     <tr><td>Phone</td><td>{{ order.phone }}</td></tr>
   </table>
@@ -29,6 +31,7 @@
   <div class="row" style="display:flex;justify-content:space-between;padding:10px 0;font-weight:800;font-size:18px;"><span>Total</span><span>৳{{ order.total }}</span></div>
 
   <div style="text-align:center;margin-top:20px;">
+    <a href="{% url 'orders:invoice' order.order_number %}" class="btn ghost" target="_blank">🧾 Invoice</a>
     {% if user.is_authenticated %}<a href="{% url 'accounts:orders' %}" class="btn ghost">My orders</a>{% endif %}
     <a href="{% url 'storefront:product_list' %}" class="btn">Continue shopping</a>
   </div>

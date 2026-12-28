@@ -5,6 +5,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ BRAND.name_part1 }}{{ BRAND.name_part2 }} — {{ BRAND.tagline }}{% endblock %}</title>
+  {% block meta %}
+  <meta name="description" content="{% block meta_description %}felnagram — curated fabric & fashion: clothing and fabric by the yard for men, women and kids.{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:site_name" content="felnagram">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}felnagram — Fabric & Fashion{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Curated fabric & fashion for everyone.{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% block og_image %}{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="{{ BRAND.color_red }}">
+  {% endblock %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
   <link rel="stylesheet" href="{% static 'css/store.css' %}">
   {% block head %}{% endblock %}

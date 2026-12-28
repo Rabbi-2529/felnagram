@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Secure payment — felnagram{% endblock %}
+
+{% block content %}
+<div class="form-card" style="text-align:center;">
+  <div style="font-size:13px;color:#999;letter-spacing:2px;text-transform:uppercase;">Sandbox Gateway</div>
+  <h1 style="margin:10px 0;">Pay ৳{{ payment.amount }}</h1>
+  <p class="muted-link">Order {{ payment.order.order_number }} · txn {{ payment.transaction_id }}</p>
+  <p style="color:#888;font-size:13px;">This is a simulated payment page (no real gateway credentials).
+     Choose an outcome to test the flow.</p>
+
+  <div style="display:flex;gap:12px;margin-top:22px;">
+    <a class="btn green" style="flex:1;text-align:center;"
+       href="{% url 'orders:payment_callback' payment.transaction_id %}?result=success">Pay now ✓</a>
+    <a class="btn ghost" style="flex:1;text-align:center;"
+       href="{% url 'orders:payment_callback' payment.transaction_id %}?result=cancel">Cancel ✕</a>
+  </div>
+</div>
+{% endblock %}

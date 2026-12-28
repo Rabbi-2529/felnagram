@@ -1,0 +1,20 @@
+Hi {{ order.full_name }},
+
+Thank you for shopping with felnagram! We've received your order.
+
+Order number : {{ order.order_number }}
+Payment       : {{ order.get_payment_method_display }}{% if order.is_paid %} (paid){% endif %}
+Status        : {{ order.get_status_display }}
+
+Items
+{% for item in order.items.all %}  - {{ item.product_name }} ({{ item.color }}/{{ item.size }}) x{{ item.quantity }} = {{ item.line_total }} Tk
+{% endfor %}
+Subtotal : {{ order.subtotal }} Tk
+Shipping : {{ order.shipping_fee }} Tk
+Total    : {{ order.total }} Tk
+
+Ship to: {{ order.shipping_address }}, {{ order.city }}
+
+We'll email you again when your order status changes.
+
+— felnagram · Fabric & Fashion

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     # Local apps
     'catalog',
     'storefront',
@@ -50,8 +51,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.http.ConditionalGetMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -158,6 +161,14 @@ LOGOUT_REDIRECT_URL = 'storefront:home'
 
 # Cart
 CART_SESSION_ID = 'cart'
+
+# Cache (in-memory for dev; swap for Redis/Memcached in prod — Phase 9).
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'felnagram-cache',
+    }
+}
 
 # Email — dev prints password-reset mails to the console.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

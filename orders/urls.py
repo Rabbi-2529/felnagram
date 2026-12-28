@@ -10,5 +10,8 @@ urlpatterns = [
     path('cart/update/', views.cart_update, name='cart_update'),
     path('cart/remove/', views.cart_remove, name='cart_remove'),
     path('checkout/', views.checkout, name='checkout'),
+    path('pay/sandbox/<str:txn>/', views.pay_sandbox, name='pay_sandbox'),
+    path('pay/callback/<str:txn>/', views.payment_callback, name='payment_callback'),
     path('order/<str:order_number>/', views.order_complete, name='complete'),
+    path('order/<str:order_number>/invoice/', views.invoice, name='invoice'),
 ]
