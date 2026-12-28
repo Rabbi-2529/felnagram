@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Wishlist — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 18px;">Wishlist</h1>
+<div class="account">
+  {% include "accounts/_nav.html" with active='wishlist' %}
+  <div>
+    {% if products %}
+      <div class="grid">
+        {% for p in products %}{% include "storefront/_card.html" %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="panel" style="text-align:center;color:#888;padding:40px;">
+        No items yet. Tap the ♡ on any product to save it here.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

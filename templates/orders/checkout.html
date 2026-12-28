@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Checkout — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 8px;">Checkout</h1>
+<div class="cart-wrap">
+  <form method="post" class="panel">
+    {% csrf_token %}
+    <h3 style="margin-top:0;">Shipping details</h3>
+    <div class="field">
+      <label>Full name *</label>
+      <input name="full_name" required value="{{ initial.full_name|default:'' }}">
+    </div>
+    <div class="row2">
+      <div class="field"><label>Phone *</label>
+        <input name="phone" required value="{{ initial.phone|default:'' }}"></div>
+      <div class="field"><label>Email</label>
+        <input name="email" type="email" value="{{ initial.email|default:'' }}"></div>
+    </div>
+    <div class="field">
+      <label>Shipping address *</label>
+      <textarea name="shipping_address" rows="3" required>{{ initial.shipping_address|default:'' }}</textarea>
+    </div>
+    <div class="field"><label>City *</label>
+      <input name="city" required value="{{ initial.city|default:'' }}"></div>
+
+    <h3>Payment</h3>
+    {% for val, label in payment_methods %}
+      <label style="display:block;margin-bottom:8px;font-weight:500;">
+        <input type="radio" name="payment_method" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
+        {{ label }}
+      </label>
+    {% endfor %}
+
+    <div class="field" style="margin-top:14px;"><label>Order note (optional)</label>
+      <textarea name="note" rows="2"></textarea></div>
+
+    <button class="btn green" type="submit" style="width:100%;">Place order</button>
+  </form>
+
+  <aside class="summary">
+    <h3 style="margin-top:0;">Summary</h3>
+    {% for row in cart %}
+      <div class="row" style="font-size:13px;">
+        <span>{{ row.variant.product.name }} <small>({{ row.variant.color.name }}/{{ row.variant.size.name }}) ×{{ row.quantity }}</small></span>
+        <span>৳{{ row.line_total }}</span>
+      </div>
+    {% endfor %}
+    <div class="row" style="border-top:1px solid var(--line);padding-top:10px;"><span>Subtotal</span><span>৳{{ cart.subtotal }}</span></div>
+    <div class="row"><span>Shipping</span><span>৳{{ cart.shipping_fee }}</span></div>
+    <div class="row total"><span>Total</span><span>৳{{ cart.total }}</span></div>
+  </aside>
+</div>
+{% endblock %}

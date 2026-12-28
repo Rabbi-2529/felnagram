@@ -12,6 +12,8 @@ admin.site.index_title = 'Store management'
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('catalog.urls')),
+    path('', include('orders.urls')),
+    path('', include('accounts.urls')),
     path('', include('storefront.urls')),
 ]
 

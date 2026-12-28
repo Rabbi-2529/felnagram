@@ -1,0 +1,11 @@
+{# Account sidebar nav. Pass `active` = one of dashboard/orders/wishlist/addresses/profile #}
+<nav class="account-nav">
+  <a href="{% url 'accounts:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
+  <a href="{% url 'accounts:orders' %}" class="{% if active == 'orders' %}active{% endif %}">My orders</a>
+  <a href="{% url 'accounts:wishlist' %}" class="{% if active == 'wishlist' %}active{% endif %}">Wishlist</a>
+  <a href="{% url 'accounts:addresses' %}" class="{% if active == 'addresses' %}active{% endif %}">Addresses</a>
+  <a href="{% url 'accounts:profile' %}" class="{% if active == 'profile' %}active{% endif %}">Profile</a>
+  <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:8px;">{% csrf_token %}
+    <button type="submit" style="width:100%;text-align:left;padding:10px 14px;border:none;background:none;color:var(--felna-red);font-weight:600;cursor:pointer;">Sign out</button>
+  </form>
+</nav>

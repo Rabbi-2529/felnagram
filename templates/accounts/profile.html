@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Profile — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 18px;">Profile</h1>
+<div class="account">
+  {% include "accounts/_nav.html" with active='profile' %}
+  <div class="panel">
+    <form method="post" style="max-width:480px;">
+      {% csrf_token %}
+      <div class="row2">
+        <div class="field"><label>First name</label>{{ form.first_name }}</div>
+        <div class="field"><label>Last name</label>{{ form.last_name }}</div>
+      </div>
+      <div class="field"><label>Phone</label>{{ form.phone }}</div>
+      <div class="field">
+        <label>Country</label>
+        <select name="country" id="id_country" style="width:100%;">
+          {% for c in countries %}
+            <option value="{{ c }}" {% if form.instance.country == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>City</label>
+        <select name="city" id="id_city" style="width:100%;">
+          <option value=""></option>
+          {% for c in cities %}
+            <option value="{{ c }}" {% if form.instance.city == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  jQuery(function ($) {
+    $('#id_country').select2({ width: '100%' });
+    $('#id_city').select2({ width: '100%', placeholder: 'Select your city', allowClear: true });
+  });
+</script>
+{% endblock %}

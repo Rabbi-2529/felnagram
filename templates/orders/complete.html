@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — felnagram{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width:720px;margin:40px auto;">
+  <div style="text-align:center;">
+    <div style="font-size:48px;color:{{ BRAND.color_green }};">✓</div>
+    <h1 style="margin:6px 0;">Thank you!</h1>
+    <p style="color:#666;">Your order <strong>{{ order.order_number }}</strong> has been placed.</p>
+  </div>
+
+  <table class="spec-table" style="margin-top:24px;">
+    <tr><td>Order number</td><td><strong>{{ order.order_number }}</strong></td></tr>
+    <tr><td>Status</td><td>{{ order.get_status_display }}</td></tr>
+    <tr><td>Payment</td><td>{{ order.get_payment_method_display }}</td></tr>
+    <tr><td>Ship to</td><td>{{ order.full_name }}, {{ order.shipping_address }}, {{ order.city }}</td></tr>
+    <tr><td>Phone</td><td>{{ order.phone }}</td></tr>
+  </table>
+
+  <h3>Items</h3>
+  {% for item in order.items.all %}
+    <div class="row" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);">
+      <span>{{ item.product_name }} <small style="color:#888;">({{ item.color }}/{{ item.size }}) ×{{ item.quantity }}</small></span>
+      <span>৳{{ item.line_total }}</span>
+    </div>
+  {% endfor %}
+  <div class="row" style="display:flex;justify-content:space-between;padding:8px 0;"><span>Subtotal</span><span>৳{{ order.subtotal }}</span></div>
+  <div class="row" style="display:flex;justify-content:space-between;padding:8px 0;"><span>Shipping</span><span>৳{{ order.shipping_fee }}</span></div>
+  <div class="row" style="display:flex;justify-content:space-between;padding:10px 0;font-weight:800;font-size:18px;"><span>Total</span><span>৳{{ order.total }}</span></div>
+
+  <div style="text-align:center;margin-top:20px;">
+    {% if user.is_authenticated %}<a href="{% url 'accounts:orders' %}" class="btn ghost">My orders</a>{% endif %}
+    <a href="{% url 'storefront:product_list' %}" class="btn">Continue shopping</a>
+  </div>
+</div>
+{% endblock %}

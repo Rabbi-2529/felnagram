@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign in — felnagram{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h1>Sign in</h1>
+  {% if form.errors %}<div class="flash error">Invalid username or password.</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label>Username</label>
+      {{ form.username }}
+    </div>
+    <div class="field">
+      <label>Password</label>
+      {{ form.password }}
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit" style="width:100%;">Sign in</button>
+  </form>
+  <p class="muted-link" style="margin-top:16px;">
+    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a><br>
+    New here? <a href="{% url 'accounts:register' %}">Create an account</a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  jQuery(function ($) {
+    $('#id_username, #id_password').addClass('fg-input')
+      .css({width:'100%',padding:'10px 12px',border:'1px solid #e9e9ee',borderRadius:'8px'});
+  });
+</script>
+{% endblock %}

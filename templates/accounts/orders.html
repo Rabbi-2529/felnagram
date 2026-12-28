@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My orders — felnagram{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<style>
+  table.dataTable thead th { background:#1a1a1a; color:#fff; }
+  .st-pending{background:#E8A200}.st-confirmed{background:#3a44a0}.st-processing{background:#8a6d00}
+  .st-shipped{background:#1a7ad4}.st-delivered{background:#1DB954}.st-cancelled{background:#E01E37}
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 18px;">My orders</h1>
+<div class="account">
+  {% include "accounts/_nav.html" with active='orders' %}
+  <div class="panel">
+    <table id="orders-table" class="display" style="width:100%">
+      <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script>
+  jQuery(function ($) {
+    $('#orders-table').DataTable({
+      processing: true, serverSide: true,
+      ajax: '{% url "accounts:orders_data" %}',
+      order: [[1, 'desc']], pageLength: 10,
+      columns: [
+        { data: 'order_number', render: function (d, t, r) {
+            return '<strong>' + d + '</strong>'; } },
+        { data: 'date' },
+        { data: 'items' },
+        { data: 'total', render: function (d) { return '৳' + d; } },
+        { data: null, orderable: false, render: function (r) {
+            return '<span class="status-pill st-' + r.status_key + '">' + r.status + '</span>'; } },
+        { data: 'url', orderable: false, render: function (u) {
+            return '<a href="' + u + '" style="color:var(--gram-green);font-weight:600;">View</a>'; } },
+      ],
+    });
+  });
+</script>
+{% endblock %}

@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     # Local apps
     'catalog',
     'storefront',
+    'accounts',
+    'orders',
 ]
 
 MIDDLEWARE = [
@@ -70,6 +72,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'catalog.context_processors.brand',
+                'orders.context_processors.cart',
             ],
         },
     },
@@ -147,3 +150,18 @@ FELNAGRAM_BRAND = {
     'color_green': '#1DB954',   # gram
     'tagline': 'Fabric & Fashion',
 }
+
+# Authentication
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:dashboard'
+LOGOUT_REDIRECT_URL = 'storefront:home'
+
+# Cart
+CART_SESSION_ID = 'cart'
+
+# Email — dev prints password-reset mails to the console.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'felnagram <no-reply@felnagram.test>'
+
+# Flat shipping fee (Taka) used at checkout until Phase 7 shipping rules.
+SHIPPING_FLAT_FEE = 60

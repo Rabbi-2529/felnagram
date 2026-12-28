@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My account — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 18px;">Hi, {{ user.first_name|default:user.username }} 👋</h1>
+<div class="account">
+  {% include "accounts/_nav.html" with active='dashboard' %}
+  <div>
+    <div class="stat-row">
+      <div class="stat"><div class="n">{{ order_count }}</div><div class="l">Orders</div></div>
+      <div class="stat"><div class="n">{{ wishlist_count }}</div><div class="l">Wishlist items</div></div>
+      <div class="stat"><div class="n">{{ address_count }}</div><div class="l">Saved addresses</div></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0;">Recent orders</h3>
+      {% for o in recent_orders %}
+        <div class="row" style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);">
+          <a href="{% url 'orders:complete' o.order_number %}"><strong>{{ o.order_number }}</strong></a>
+          <span>{{ o.created_at|date:"d M Y" }}</span>
+          <span>৳{{ o.total }}</span>
+          <span>{{ o.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <p style="color:#888;">No orders yet. <a href="{% url 'storefront:product_list' %}" style="color:var(--gram-green);font-weight:600;">Start shopping →</a></p>
+      {% endfor %}
+      {% if recent_orders %}<p style="margin-top:14px;"><a href="{% url 'accounts:orders' %}" style="color:var(--gram-green);font-weight:600;">View all orders →</a></p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -21,8 +21,12 @@
         </div>
         <div class="header-actions">
           <a href="{% url 'storefront:product_list' %}">Shop</a>
-          <a href="#" title="Cart (Phase 5)">🛒 Cart</a>
-          <a href="/admin/" title="Admin">Admin</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}" title="My account">👤 {{ user.first_name|default:user.username }}</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}">Sign in</a>
+          {% endif %}
+          <a href="{% url 'orders:cart' %}" title="Cart">🛒 Cart <span class="cart-badge" id="cart-badge">{{ cart_count }}</span></a>
         </div>
       </div>
       <nav class="main-nav">
@@ -34,7 +38,16 @@
     </div>
   </header>
 
+  {% if messages %}
+  <div class="container">
+    {% for m in messages %}
+      <div class="flash {{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="container">{% block content %}{% endblock %}</div>
+  <div id="toast" class="toast"></div>
 
   <footer class="site-footer">
     <div class="container">
@@ -45,6 +58,27 @@
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script>
+    // --- Global helpers: CSRF, toast, cart badge ---
+    window.CSRF = '{{ csrf_token }}';
+    window.fgToast = function (msg, ok) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + (ok === false ? 'err' : 'ok');
+      setTimeout(function () { t.className = 'toast'; }, 2600);
+    };
+    window.fgPost = function (url, data) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': window.CSRF,
+                   'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data).toString(),
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+    };
+    window.fgSetCartBadge = function (n) {
+      var b = document.getElementById('cart-badge'); if (b) b.textContent = n;
+    };
+  </script>
   <script>
     jQuery(function ($) {
       $('#global-search').select2({

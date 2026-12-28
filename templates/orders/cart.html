@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Your cart — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 8px;">Your cart</h1>
+
+{% if cart|length %}
+<div class="cart-wrap">
+  <div id="cart-lines">
+    {% for row in cart %}
+    <div class="cart-line" data-variant="{{ row.variant.id }}" data-price="{{ row.unit_price }}">
+      {% if row.variant.product.primary_image %}
+        <img src="{{ row.variant.product.primary_image.url }}" alt="">
+      {% else %}<div style="width:84px;height:104px;background:#f3f3f5;border-radius:8px;"></div>{% endif %}
+      <div>
+        <a href="{{ row.variant.product.get_absolute_url }}" style="font-weight:600;">{{ row.variant.product.name }}</a>
+        <div class="opts">{{ row.variant.color.name }} · {{ row.variant.size.name }} · ৳{{ row.unit_price }}</div>
+        <div class="qty" style="margin-top:8px;">
+          <button type="button" onclick="cartQty({{ row.variant.id }}, -1)">−</button>
+          <input type="number" id="q-{{ row.variant.id }}" value="{{ row.quantity }}" min="1"
+                 onchange="cartSet({{ row.variant.id }}, this.value)">
+          <button type="button" onclick="cartQty({{ row.variant.id }}, 1)">+</button>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="price" id="lt-{{ row.variant.id }}">৳{{ row.line_total }}</div>
+        <button class="cart-remove" onclick="cartRemove({{ row.variant.id }})">Remove</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <aside class="summary">
+    <h3 style="margin-top:0;">Order summary</h3>
+    <div class="row"><span>Subtotal</span><span id="sum-subtotal">৳{{ cart.subtotal }}</span></div>
+    <div class="row"><span>Shipping</span><span id="sum-shipping">৳{{ cart.shipping_fee }}</span></div>
+    <div class="row total"><span>Total</span><span id="sum-total">৳{{ cart.total }}</span></div>
+    <a href="{% url 'orders:checkout' %}" class="btn green" style="width:100%;text-align:center;margin-top:14px;">Checkout →</a>
+    <a href="{% url 'storefront:product_list' %}" class="muted-link" style="display:block;text-align:center;margin-top:12px;">Continue shopping</a>
+  </aside>
+</div>
+{% else %}
+<div class="empty-state">
+  <p style="font-size:18px;">Your cart is empty.</p>
+  <a href="{% url 'storefront:product_list' %}" class="btn">Browse the collection</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function cartQty(id, d) {
+    var el = document.getElementById('q-' + id);
+    cartSet(id, Math.max(1, (parseInt(el.value) || 1) + d));
+  }
+  function cartSet(id, qty) {
+    qty = Math.max(1, parseInt(qty) || 1);
+    fgPost('{% url "orders:cart_update" %}', { variant_id: id, quantity: qty }).then(function (res) {
+      if (res.ok && res.j.ok) {
+        document.getElementById('q-' + id).value = qty;
+        document.getElementById('lt-' + id).textContent = '৳' + res.j.line_total;
+        applyTotals(res.j);
+      } else { fgToast((res.j && res.j.error) || 'Update failed', false);
+        if (res.j && res.j.max) document.getElementById('q-' + id).value = res.j.max; }
+    });
+  }
+  function cartRemove(id) {
+    fgPost('{% url "orders:cart_remove" %}', { variant_id: id }).then(function (res) {
+      if (res.ok && res.j.ok) {
+        var row = document.querySelector('.cart-line[data-variant="' + id + '"]');
+        if (row) row.remove();
+        applyTotals(res.j);
+        if (res.j.count === 0) location.reload();
+      }
+    });
+  }
+  function applyTotals(j) {
+    document.getElementById('sum-subtotal').textContent = '৳' + j.subtotal;
+    document.getElementById('sum-shipping').textContent = '৳' + j.shipping;
+    document.getElementById('sum-total').textContent = '৳' + j.total;
+    fgSetCartBadge(j.count);
+  }
+</script>
+{% endblock %}

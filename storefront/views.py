@@ -132,7 +132,7 @@ def product_detail(request, slug):
 
     variants = product.variants.filter(is_active=True).select_related('color', 'size')
     # Group stock so the template can enable/disable size chips per colour.
-    colors, sizes, stock_map = [], [], {}
+    colors, sizes, stock_map, variant_map = [], [], {}, {}
     seen_c, seen_s = set(), set()
     for v in variants:
         if v.color_id not in seen_c:
@@ -142,6 +142,7 @@ def product_detail(request, slug):
             seen_s.add(v.size_id)
             sizes.append(v.size)
         stock_map[f'{v.color_id}-{v.size_id}'] = v.stock
+        variant_map[f'{v.color_id}-{v.size_id}'] = v.id
 
     related = (
         _active_products()
@@ -155,7 +156,10 @@ def product_detail(request, slug):
         'colors': colors,
         'sizes': sorted(sizes, key=lambda s: s.ordering),
         'stock_map': stock_map,
+        'variant_map': variant_map,
         'variants': variants,
         'related': related,
+        'in_wishlist': (request.user.is_authenticated and
+                        request.user.wishlist.filter(product=product).exists()),
     }
     return render(request, 'storefront/product_detail.html', context)

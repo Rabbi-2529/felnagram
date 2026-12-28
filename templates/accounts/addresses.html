@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Addresses — felnagram{% endblock %}
+
+{% block content %}
+<h1 style="margin:24px 0 18px;">Addresses</h1>
+<div class="account">
+  {% include "accounts/_nav.html" with active='addresses' %}
+  <div>
+    <div style="margin-bottom:16px;">
+      <a href="{% url 'accounts:address_new' %}" class="btn green">+ Add address</a>
+    </div>
+    {% for a in addresses %}
+      <div class="addr-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>{{ a.label }}{% if a.is_default %} <span class="def">Default</span>{% endif %}</strong>
+          <span>
+            <a href="{% url 'accounts:address_edit' a.pk %}" style="color:var(--gram-green);font-weight:600;">Edit</a>
+            <form method="post" action="{% url 'accounts:address_delete' a.pk %}" style="display:inline;" onsubmit="return confirm('Remove this address?');">
+              {% csrf_token %}<button type="submit" class="cart-remove" style="margin-left:10px;">Delete</button>
+            </form>
+          </span>
+        </div>
+        <div style="color:#555;margin-top:6px;">{{ a.full_name }} · {{ a.phone }}</div>
+        <div style="color:#777;font-size:14px;">{{ a.one_line }}</div>
+      </div>
+    {% empty %}
+      <div class="panel" style="color:#888;text-align:center;padding:40px;">No saved addresses yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
