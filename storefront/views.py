@@ -36,6 +36,27 @@ def home(request):
     return render(request, 'storefront/home.html', context)
 
 
+def terms(request):
+    return render(request, 'storefront/page_terms.html')
+
+
+def privacy(request):
+    return render(request, 'storefront/page_privacy.html')
+
+
+def track_order(request):
+    """Guest invoice/order lookup by order number (from the footer box)."""
+    from orders.models import Order
+    q = request.GET.get('q', '').strip()
+    order = None
+    searched = bool(q)
+    if q:
+        order = (Order.objects.filter(order_number__iexact=q)
+                 .prefetch_related('items').first())
+    return render(request, 'storefront/track.html',
+                  {'q': q, 'order': order, 'searched': searched})
+
+
 def product_list(request):
     qs = _active_products()
 

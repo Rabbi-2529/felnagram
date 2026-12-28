@@ -27,7 +27,8 @@
     {% if images|length > 1 %}
     <div class="thumbs">
       {% for im in images %}
-        <img src="{{ im.image.url }}" class="{% if forloop.first %}active{% endif %}"
+        <img src="{{ im.image.url }}" data-color="{{ im.color_id|default:'' }}"
+             class="{% if forloop.first %}active{% endif %}"
              onclick="document.getElementById('main-image').src=this.src;
                       document.querySelectorAll('.thumbs img').forEach(t=>t.classList.remove('active'));
                       this.classList.add('active');">
@@ -210,10 +211,19 @@
       setBtns(false);
     }
 
+    function swapImage(colorId) {
+      var $t = $('.thumbs img[data-color="' + colorId + '"]').first();
+      if ($t.length) {
+        $('#main-image').attr('src', $t.attr('src'));
+        $('.thumbs img').removeClass('active');
+        $t.addClass('active');
+      }
+    }
     $color.on('click', function () {
       $color.removeClass('sel'); $(this).addClass('sel');
       selColor = $(this).data('color');
       $('#sel-color-name').text($(this).data('name'));
+      swapImage(selColor);
       refreshSizes();
     });
     $size.on('click', function () {
@@ -266,6 +276,7 @@
         });
     });
 
+    if (selColor) swapImage(selColor);
     refreshSizes();
     // close modal on backdrop click
     $('#size-modal').on('click', function (e) { if (e.target === this) $(this).removeClass('open'); });

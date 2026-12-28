@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Terms &amp; Conditions — {{ BRAND.name_part1 }}{{ BRAND.name_part2 }}{% endblock %}
+
+{% block content %}
+<article class="legal">
+  <span class="pill-tag">Legal</span>
+  <h1>Terms &amp; Conditions</h1>
+  <p class="legal-meta">Last updated: 28 December 2026</p>
+
+  <p>Welcome to <strong><span style="color:{{ BRAND.color_red }}">{{ BRAND.name_part1 }}</span><span style="color:{{ BRAND.color_green }}">{{ BRAND.name_part2 }}</span></strong>.
+     By browsing or ordering from this store you agree to the terms below. Please read them carefully.</p>
+
+  <h2>1. Orders &amp; acceptance</h2>
+  <p>Placing an order is an offer to buy. We confirm acceptance when we send your order confirmation
+     email. We may decline or cancel an order if an item is out of stock, mispriced, or if we suspect
+     fraud, and we will refund any amount already paid.</p>
+
+  <h2>2. Pricing &amp; payment</h2>
+  <p>All prices are shown in Bangladeshi Taka (৳) and include applicable taxes unless stated otherwise.
+     Coupon discounts apply to eligible carts only. We accept cash on delivery and the online payment
+     methods shown at checkout.</p>
+
+  <h2>3. Shipping &amp; delivery</h2>
+  <p>Delivery timelines are estimates. Free delivery applies to orders above the threshold shown in the
+     storefront. Risk of loss passes to you on delivery to the address you provide.</p>
+
+  <h2>4. Returns &amp; refunds</h2>
+  <p>Unused items in original condition may be returned within 7 days of delivery. Made-to-order fabric
+     cut to length and intimate wear are non-returnable. Approved refunds are issued to the original
+     payment method.</p>
+
+  <h2>5. Product information</h2>
+  <p>Colours and textures may vary slightly between screens and the physical product. Measurements are
+     provided as a guide; please check the size chart on each product page.</p>
+
+  <h2>6. Accounts</h2>
+  <p>You are responsible for keeping your account credentials secure and for all activity under your
+     account. Notify us immediately of any unauthorised use.</p>
+
+  <h2>7. Limitation of liability</h2>
+  <p>To the extent permitted by law, {{ BRAND.name_part1 }}{{ BRAND.name_part2 }} is not liable for
+     indirect or consequential losses arising from use of this store.</p>
+
+  <h2>8. Contact</h2>
+  <p>Questions about these terms? Reach us on WhatsApp or through the details in the footer.</p>
+</article>
+{% endblock %}

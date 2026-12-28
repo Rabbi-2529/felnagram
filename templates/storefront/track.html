@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Track your order — {{ BRAND.name_part1 }}{{ BRAND.name_part2 }}{% endblock %}
+
+{% block content %}
+<article class="legal">
+  <span class="pill-tag">Order tracking</span>
+  <h1>Track your order</h1>
+  <p>Enter the order number from your confirmation email (it starts with <strong>FG</strong>).</p>
+
+  <form class="track-form" action="{% url 'storefront:track_order' %}" method="get">
+    <input type="text" name="q" placeholder="Order number" value="{{ q }}" autofocus>
+    <button class="btn" type="submit">Track</button>
+  </form>
+
+  {% if searched %}
+    {% if order %}
+      <div class="track-card">
+        <div class="track-head">
+          <div>
+            <small>Order</small>
+            <h3>{{ order.order_number }}</h3>
+          </div>
+          <span class="track-status">{{ order.get_status_display|default:order.status }}</span>
+        </div>
+        <div class="track-grid">
+          <div><small>Placed</small><b>{{ order.created_at|date:"d M Y" }}</b></div>
+          <div><small>Items</small><b>{{ order.items.count }}</b></div>
+          <div><small>Payment</small><b>{% if order.is_paid %}Paid{% else %}Pending / COD{% endif %}</b></div>
+          <div><small>Total</small><b>৳{{ order.total }}</b></div>
+        </div>
+        <ul class="track-items">
+          {% for it in order.items.all %}
+            <li><span>{{ it.product_name }}{% if it.color %} · {{ it.color }}{% endif %}{% if it.size %} / {{ it.size }}{% endif %}</span>
+                <span>× {{ it.quantity }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="track-empty">
+        <p>No order found for <strong>{{ q }}</strong>. Please double-check the order number,
+           or <a href="{% url 'accounts:login' %}">sign in</a> to see all your orders.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</article>
+{% endblock %}
