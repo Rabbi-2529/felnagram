@@ -37,6 +37,26 @@
 </section>
 {% endif %}
 
+<!-- Promo banners -->
+<section class="promo-row">
+  <div class="promo promo-red">
+    <div class="promo-txt">
+      <span class="promo-kicker">First order</span>
+      <h3>10% off everything</h3>
+      <p>Apply code <strong>WELCOME10</strong> at checkout.</p>
+    </div>
+    <a class="btn ghost" href="{% url 'storefront:product_list' %}">Shop now</a>
+  </div>
+  <div class="promo promo-green">
+    <div class="promo-txt">
+      <span class="promo-kicker">Spend ৳1500+</span>
+      <h3>Flat ৳200 off</h3>
+      <p>Use code <strong>FELNA200</strong> at checkout.</p>
+    </div>
+    <a class="btn ghost" href="{% url 'storefront:product_list' %}">Grab the deal</a>
+  </div>
+</section>
+
 <section class="section">
   <div class="section-head">
     <h2><span class="bar" style="background:{{ BRAND.color_green }}"></span>New arrivals</h2>

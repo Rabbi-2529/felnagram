@@ -324,3 +324,24 @@ img { background: #f3f3f5; }
   padding-left: 42px !important; padding-right: 52px !important;
 }
 .search-box .select2-container--default .select2-selection--single .select2-selection__arrow { display: none !important; }
+
+/* ---- Promo: top bar + home banners ---- */
+.topbar { background: var(--grad-brand); color: #fff; text-align: center;
+  font-size: 13px; font-weight: 600; letter-spacing: .2px; padding: 9px 16px; }
+.topbar strong { background: rgba(255,255,255,.22); padding: 1px 8px; border-radius: 20px; }
+
+.promo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 44px 0; }
+.promo { display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  border-radius: 20px; padding: 30px 34px; color: #fff; position: relative; overflow: hidden;
+  box-shadow: var(--shadow); flex-wrap: wrap; }
+.promo::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px;
+  background: rgba(255,255,255,.14); border-radius: 50%; }
+.promo-red { background: var(--grad-brand); }
+.promo-green { background: var(--grad-green); }
+.promo .promo-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: .9; font-weight: 700; }
+.promo h3 { margin: 6px 0 4px; font-size: 26px; position: relative; }
+.promo p { margin: 0; opacity: .95; position: relative; }
+.promo strong { background: rgba(255,255,255,.25); padding: 1px 8px; border-radius: 20px; }
+.promo .btn.ghost { position: relative; background: #fff; border: none; color: var(--ink); }
+.promo .btn.ghost:hover { color: var(--felna-red); }
+@media (max-width: 680px) { .promo-row { grid-template-columns: 1fr; } }
