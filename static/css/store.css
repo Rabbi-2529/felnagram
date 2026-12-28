@@ -31,14 +31,23 @@ img { max-width: 100%; display: block; }
 .logo .p1 { color: var(--felna-red); }
 .logo .p2 { color: var(--gram-green); }
 .logo:hover .p1 { color: var(--felna-red-dark); }
-.search-box { flex: 1; min-width: 180px; }
-.header-actions { display: flex; gap: 18px; align-items: center; color: var(--muted); font-size: 14px; }
+.search-box { flex: 1; min-width: 180px; position: relative; display: flex; align-items: center; }
+.search-box .search-lead { position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); z-index: 2; pointer-events: none; }
+.search-box .search-go { position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  z-index: 3; width: 38px; height: 38px; border: none; border-radius: 10px; cursor: pointer;
+  background: var(--grad-brand); color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(240,24,76,.28); transition: .15s; }
+.search-box .search-go:hover { transform: translateY(-50%) scale(1.05); }
+.header-actions { display: flex; gap: 18px; align-items: center; color: #333; font-size: 14px; font-weight: 500; }
+.header-actions a { display: flex; align-items: center; gap: 4px; }
 .header-actions a:hover { color: var(--felna-red); }
 
-/* Nav */
-.main-nav { display: flex; gap: 4px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-.main-nav a { padding: 11px 16px; font-size: 14px; font-weight: 600; color: #333; border-bottom: 3px solid transparent; }
-.main-nav a:hover { color: var(--felna-red); border-bottom-color: var(--felna-red); }
+/* Nav — pill tabs */
+.main-nav { display: flex; gap: 6px; border-top: 1px solid var(--line); padding: 9px 0; flex-wrap: wrap; }
+.main-nav a { padding: 8px 18px; font-size: 14px; font-weight: 600; color: #555; border-radius: 30px; transition: .15s; }
+.main-nav a:hover { background: var(--bg-soft); color: var(--felna-red); }
+.main-nav a.active { background: var(--grad-brand); color: #fff; box-shadow: 0 4px 12px rgba(240,24,76,.25); }
 
 /* Hero */
 .hero { background: var(--grad-hero); position: relative; overflow: hidden;
@@ -309,3 +318,9 @@ img { background: #f3f3f5; }
   padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
 .coupon-applied button { background: none; border: none; color: var(--felna-red); cursor: pointer; font-weight: 600; }
 .summary .row.discount span:last-child { color: var(--gram-green-dark); font-weight: 700; }
+
+/* Search box: make room for the lead icon + search button, hide the arrow */
+.search-box .select2-container--default .select2-selection--single .select2-selection__rendered {
+  padding-left: 42px !important; padding-right: 52px !important;
+}
+.search-box .select2-container--default .select2-selection--single .select2-selection__arrow { display: none !important; }
