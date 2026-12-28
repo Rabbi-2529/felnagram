@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ BRAND.name_part1 }}{{ BRAND.name_part2 }} — {{ BRAND.tagline }}{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+  <link rel="stylesheet" href="{% static 'css/store.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a class="logo" href="{% url 'storefront:home' %}">
+          <span class="p1">{{ BRAND.name_part1 }}</span><span class="p2">{{ BRAND.name_part2 }}</span>
+        </a>
+        <div class="search-box">
+          <select id="global-search" style="width:100%"></select>
+        </div>
+        <div class="header-actions">
+          <a href="{% url 'storefront:product_list' %}">Shop</a>
+          <a href="#" title="Cart (Phase 5)">🛒 Cart</a>
+          <a href="/admin/" title="Admin">Admin</a>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="{% url 'storefront:product_list' %}">All</a>
+        {% for d in nav_departments %}
+          <a href="{% url 'storefront:product_list' %}?department={{ d.slug }}">{{ d.name }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">{% block content %}{% endblock %}</div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong><span style="color:{{ BRAND.color_red }}">felna</span><span style="color:{{ BRAND.color_green }}">gram</span></strong>
+      — {{ BRAND.tagline }}. Demo store built in phases. &copy; 2026.
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script>
+    jQuery(function ($) {
+      $('#global-search').select2({
+        placeholder: '🔍  Search fabrics, shirts, sarees…',
+        minimumInputLength: 2,
+        ajax: {
+          url: '{% url "storefront:live_search" %}',
+          dataType: 'json',
+          delay: 200,
+          data: params => ({ q: params.term }),
+          processResults: data => ({ results: data.results }),
+        },
+        templateResult: function (item) {
+          if (!item.id) return item.text;
+          var img = item.image ? '<img src="' + item.image + '">' : '';
+          return $('<div class="s2-result">' + img +
+            '<div class="s2-meta"><div>' + item.text + '</div>' +
+            '<small>' + (item.category || '') + ' · ৳' + item.price + '</small></div></div>');
+        },
+        templateSelection: item => item.text || item.placeholder,
+      }).on('select2:select', function (e) {
+        if (e.params.data.url) window.location = e.params.data.url;
+      });
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

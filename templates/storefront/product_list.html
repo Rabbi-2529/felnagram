@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Shop — felnagram{% endblock %}
+
+{% block content %}
+<div class="shop">
+  <!-- Filters -->
+  <aside class="filters">
+    <h3>Filter</h3>
+    <form method="get" id="filter-form">
+      {% if selected.q %}<input type="hidden" name="q" value="{{ selected.q }}">{% endif %}
+
+      <div class="filter-group">
+        <label>Department</label>
+        <select name="department" class="f-select" data-ph="All departments">
+          <option value=""></option>
+          {% for d in departments %}
+            <option value="{{ d.slug }}" {% if selected.department == d.slug %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Category</label>
+        <select name="category" class="f-select" data-ph="All categories">
+          <option value=""></option>
+          {% for c in categories %}
+            <option value="{{ c.slug }}" {% if selected.category == c.slug %}selected{% endif %}>{{ c.department.name }} / {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Fabric</label>
+        <select name="fabric" class="f-select" data-ph="Any fabric">
+          <option value=""></option>
+          {% for f in fabrics %}
+            <option value="{{ f.slug }}" {% if selected.fabric == f.slug %}selected{% endif %}>{{ f.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Colour</label>
+        <select name="color" class="f-select" data-ph="Any colour">
+          <option value=""></option>
+          {% for c in colors %}
+            <option value="{{ c.name }}" {% if selected.color == c.name %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Size</label>
+        <select name="size" class="f-select" data-ph="Any size">
+          <option value=""></option>
+          {% for s in sizes %}
+            <option value="{{ s.name }}" {% if selected.size == s.name %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Price (৳)</label>
+        <div class="price-row">
+          <input type="number" name="min_price" placeholder="Min" value="{{ selected.min_price|default:'' }}">
+          <input type="number" name="max_price" placeholder="Max" value="{{ selected.max_price|default:'' }}">
+        </div>
+        <small style="color:#999">Range: ৳{{ price_range.lo }} – ৳{{ price_range.hi }}</small>
+      </div>
+
+      <input type="hidden" name="sort" id="sort-field" value="{{ selected.sort }}">
+      <button class="btn green" type="submit" style="width:100%">Apply</button>
+      <a href="{% url 'storefront:product_list' %}" class="btn ghost" style="width:100%;text-align:center;margin-top:8px;">Clear</a>
+    </form>
+  </aside>
+
+  <!-- Results -->
+  <div>
+    <div class="shop-head">
+      <div class="count">{{ result_count }} product{{ result_count|pluralize }} found</div>
+      <div>
+        <label style="font-size:13px;color:#666;">Sort</label>
+        <select id="sort-select" style="padding:7px;border:1px solid #e9e9ee;border-radius:7px;">
+          <option value="newest"     {% if selected.sort == 'newest' %}selected{% endif %}>Newest</option>
+          <option value="price_low"  {% if selected.sort == 'price_low' %}selected{% endif %}>Price: low → high</option>
+          <option value="price_high" {% if selected.sort == 'price_high' %}selected{% endif %}>Price: high → low</option>
+          <option value="name"       {% if selected.sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      {% for p in products %}{% include "storefront/_card.html" %}{% empty %}
+        <p>No products match these filters. <a href="{% url 'storefront:product_list' %}">Clear filters</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  jQuery(function ($) {
+    $('.f-select').each(function () {
+      $(this).select2({ placeholder: $(this).data('ph'), allowClear: true, width: '100%' });
+    });
+    // Sort changes submit the filter form
+    $('#sort-select').on('change', function () {
+      $('#sort-field').val(this.value);
+      $('#filter-form').submit();
+    });
+  });
+</script>
+{% endblock %}

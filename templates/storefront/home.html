@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Fabric &amp; fashion,<br>woven for <span style="color:{{ BRAND.color_red }}">you</span>.</h1>
+  <p>From everyday cotton to festive silk — explore {{ BRAND.name_part1 }}{{ BRAND.name_part2 }}'s
+     curated collection of clothing and fabric by the yard.</p>
+  <a class="btn" href="{% url 'storefront:product_list' %}">Shop the collection</a>
+</section>
+
+{% if departments %}
+<section class="section">
+  <div class="section-head"><h2><span class="bar"></span>Shop by department</h2></div>
+  <div class="dept-tiles">
+    {% for d in departments %}
+      <a class="dept-tile" href="{% url 'storefront:product_list' %}?department={{ d.slug }}">
+        {{ d.name }}
+        <small>{{ d.categories.count }} categor{{ d.categories.count|pluralize:"y,ies" }}</small>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <div class="section-head">
+    <h2><span class="bar"></span>Featured</h2>
+    <a href="{% url 'storefront:product_list' %}">View all →</a>
+  </div>
+  <div class="grid">
+    {% for p in featured %}{% include "storefront/_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <h2><span class="bar" style="background:{{ BRAND.color_green }}"></span>New arrivals</h2>
+    <a href="{% url 'storefront:product_list' %}?sort=newest">View all →</a>
+  </div>
+  <div class="grid">
+    {% for p in new_arrivals %}{% include "storefront/_card.html" %}{% empty %}
+      <p>No products yet. Add some in the <a href="/admin/">admin</a> or run <code>seed_demo</code>.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

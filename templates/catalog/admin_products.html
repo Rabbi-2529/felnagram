@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content_title %}<h1>Product Manager</h1>{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+  <style>
+    .fg-wrap { padding: 20px 40px; }
+    table.dataTable thead th { background:#1a1a1a; color:#fff; }
+    .fg-active { color:#1DB954; font-weight:600; }
+    .fg-inactive { color:#E01E37; font-weight:600; }
+    .fg-edit { background:#E01E37; color:#fff; padding:3px 10px; border-radius:4px; text-decoration:none; font-size:12px; }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="fg-wrap">
+  <p>Server-side DataTable — search, sort and paginate run in the database, so it
+     stays fast with thousands of products.</p>
+  <table id="products-table" class="display" style="width:100%">
+    <thead>
+      <tr>
+        <th>Name</th><th>SKU</th><th>Category</th><th>Brand</th>
+        <th>Price</th><th>Stock</th><th>Active</th><th></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+  jQuery(function ($) {
+    $('#products-table').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: '{% url "catalog:products_datatable" %}',
+      order: [[0, 'asc']],
+      pageLength: 25,
+      columns: [
+        { data: 'name' },
+        { data: 'sku' },
+        { data: 'category' },
+        { data: 'brand' },
+        { data: 'price' },
+        { data: 'stock' },
+        { data: 'is_active', render: function (d) {
+            return d ? '<span class="fg-active">●  Active</span>'
+                     : '<span class="fg-inactive">●  Off</span>'; } },
+        { data: 'edit_url', orderable: false, render: function (url) {
+            return '<a class="fg-edit" href="' + url + '">Edit</a>'; } },
+      ],
+    });
+  });
+</script>
+{% endblock %}

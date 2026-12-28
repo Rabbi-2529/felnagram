@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.meta_title|default:product.name }} — felnagram{% endblock %}
+{% block head %}<meta name="description" content="{{ product.meta_description|default:product.short_description }}">{% endblock %}
+
+{% block content %}
+<p style="color:#888;font-size:13px;margin:16px 0;">
+  <a href="{% url 'storefront:home' %}">Home</a> /
+  <a href="{% url 'storefront:product_list' %}?department={{ product.category.department.slug }}">{{ product.category.department.name }}</a> /
+  <a href="{% url 'storefront:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+</p>
+
+<div class="pd">
+  <!-- Gallery -->
+  <div class="gallery">
+    <div class="main-img">
+      {% if images %}
+        <img id="main-image" src="{{ images.0.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div class="noimg" style="height:100%;display:flex;align-items:center;justify-content:center;color:#c4c4cc;">no image</div>
+      {% endif %}
+    </div>
+    {% if images|length > 1 %}
+    <div class="thumbs">
+      {% for im in images %}
+        <img src="{{ im.image.url }}" class="{% if forloop.first %}active{% endif %}"
+             onclick="document.getElementById('main-image').src=this.src;
+                      document.querySelectorAll('.thumbs img').forEach(t=>t.classList.remove('active'));
+                      this.classList.add('active');">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Info + options -->
+  <div class="pd-info">
+    <div class="sub">{{ product.category }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</div>
+    <h1>{{ product.name }}</h1>
+    <div class="pd-price">
+      ৳{{ product.current_price }}
+      {% if product.is_on_sale %}<s>৳{{ product.price }}</s>{% endif %}
+    </div>
+    <p>{{ product.short_description }}</p>
+
+    {% if colors %}
+    <div class="opt-label">Colour: <span id="sel-color-name">{{ colors.0.name }}</span></div>
+    <div class="chips" id="color-chips">
+      {% for c in colors %}
+        <div class="color-chip chip {% if forloop.first %}sel{% endif %}" data-color="{{ c.id }}" data-name="{{ c.name }}">
+          <i style="background:{{ c.hex_code }}"></i>{{ c.name }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if sizes %}
+    <div class="opt-label">
+      Size
+      {% if product.size_chart %}
+        · <span class="link-green" onclick="document.getElementById('size-modal').classList.add('open')">📏 Size chart</span>
+      {% endif %}
+    </div>
+    <div class="chips" id="size-chips">
+      {% for s in sizes %}
+        <div class="chip" data-size="{{ s.id }}">{{ s.name }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="stock-line" id="stock-line">Select a colour and size.</div>
+
+    <button class="btn" id="add-btn" disabled style="opacity:.5;cursor:not-allowed;">Add to cart (Phase 5)</button>
+
+    <!-- Specs -->
+    <table class="spec-table">
+      <tr><td>Fabric</td><td>{{ product.fabric_type.name|default:"—" }}</td></tr>
+      <tr><td>Pattern</td><td>{{ product.get_pattern_display }}</td></tr>
+      {% if product.gsm %}<tr><td>Weight (GSM)</td><td>{{ product.gsm }}</td></tr>{% endif %}
+      <tr><td>SKU</td><td>{{ product.sku }}</td></tr>
+      {% if product.care_instructions %}<tr><td>Care</td><td>{{ product.care_instructions }}</td></tr>{% endif %}
+    </table>
+
+    {% if product.description %}
+    <div class="opt-label">Description</div>
+    <p style="color:#444;">{{ product.description }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Size chart modal -->
+{% if product.size_chart %}
+<div class="modal-bg" id="size-modal">
+  <div class="modal">
+    <span class="close" onclick="document.getElementById('size-modal').classList.remove('open')">&times;</span>
+    <h3>{{ product.size_chart.title }}</h3>
+    <div>{{ product.size_chart.body|safe }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Related -->
+{% if related %}
+<section class="section">
+  <div class="section-head"><h2><span class="bar"></span>You may also like</h2></div>
+  <div class="grid">
+    {% for p in related %}{% include "storefront/_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Stock lookup: "colorId-sizeId" -> qty
+  var STOCK = {{ stock_map|safe }};
+  jQuery(function ($) {
+    var $color = $('#color-chips .color-chip'), $size = $('#size-chips .chip');
+    var selColor = $color.filter('.sel').data('color') || null;
+    var selSize = null;
+
+    function refreshSizes() {
+      $size.each(function () {
+        var sid = $(this).data('size');
+        var qty = STOCK[selColor + '-' + sid] || 0;
+        $(this).toggleClass('disabled', qty <= 0);
+        if (qty <= 0 && $(this).hasClass('sel')) { $(this).removeClass('sel'); selSize = null; }
+      });
+      updateStock();
+    }
+    function updateStock() {
+      var $line = $('#stock-line'), $btn = $('#add-btn');
+      if (selColor && selSize) {
+        var qty = STOCK[selColor + '-' + selSize] || 0;
+        if (qty > 0) {
+          $line.html('<span class="in-stock">● In stock — ' + qty + ' available</span>');
+          $btn.prop('disabled', false).css({opacity:1, cursor:'pointer'});
+          return;
+        }
+        $line.html('<span class="out-stock">● Out of stock in this combination</span>');
+      } else {
+        $line.text('Select a colour and size.');
+      }
+      $btn.prop('disabled', true).css({opacity:.5, cursor:'not-allowed'});
+    }
+
+    $color.on('click', function () {
+      $color.removeClass('sel'); $(this).addClass('sel');
+      selColor = $(this).data('color');
+      $('#sel-color-name').text($(this).data('name'));
+      refreshSizes();
+    });
+    $size.on('click', function () {
+      if ($(this).hasClass('disabled')) return;
+      $size.removeClass('sel'); $(this).addClass('sel');
+      selSize = $(this).data('size');
+      updateStock();
+    });
+
+    refreshSizes();
+    // close modal on backdrop click
+    $('#size-modal').on('click', function (e) { if (e.target === this) $(this).removeClass('open'); });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{# Reusable product card. Expects `p` = Product #}
+<a class="card" href="{{ p.get_absolute_url }}">
+  <div class="thumb">
+    {% if p.is_on_sale %}<span class="badge-sale">SALE</span>{% endif %}
+    {% if p.is_featured %}<span class="badge-feat">★</span>{% endif %}
+    {% if p.primary_image %}
+      <img src="{{ p.primary_image.url }}" alt="{{ p.name }}">
+    {% else %}
+      <div class="noimg">no image</div>
+    {% endif %}
+  </div>
+  <div class="body">
+    <div class="cat">{{ p.category.name }}</div>
+    <div class="name">{{ p.name }}</div>
+    <div class="price">
+      ৳{{ p.current_price }}
+      {% if p.is_on_sale %}<s>৳{{ p.price }}</s>{% endif %}
+    </div>
+    <div class="swatches">
+      {% for c in p.available_colors|slice:":5" %}
+        <i style="background:{{ c.hex_code }}" title="{{ c.name }}"></i>
+      {% endfor %}
+    </div>
+  </div>
+</a>

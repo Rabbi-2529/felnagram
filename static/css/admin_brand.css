@@ -1,0 +1,65 @@
+/* Felnagram admin theme — felna (red) + gram (green) */
+:root {
+  --felna-red: #E01E37;
+  --gram-green: #1DB954;
+  --felna-red-dark: #b3182c;
+}
+
+/* Header bar */
+#header {
+  background: #1a1a1a;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+#branding h1, #branding h1 a:link, #branding h1 a:visited { color: #fff; }
+
+/* Brand wordmark */
+.felna-logo { font-weight: 800; font-size: 22px; letter-spacing: .5px; }
+.felna-logo .p1 { color: var(--felna-red); }
+.felna-logo .p2 { color: var(--gram-green); }
+.felna-logo .tag {
+  display: block; font-size: 11px; font-weight: 400;
+  color: #aaa; letter-spacing: 2px; text-transform: uppercase;
+}
+
+/* Django admin accent variables (5.x theming) */
+html[data-theme="light"], :root {
+  --primary: var(--felna-red);
+  --secondary: var(--felna-red);
+  --header-bg: #1a1a1a;
+  --accent: var(--gram-green);
+  --link-fg: var(--felna-red-dark);
+  --button-bg: var(--gram-green);
+  --button-hover-bg: #159c45;
+  --default-button-bg: var(--gram-green);
+  --default-button-hover-bg: #159c45;
+}
+
+/* Login page */
+.login #header { background: #1a1a1a; }
+
+/* Module headers */
+.module caption, .inline-group h2 {
+  background: var(--felna-red);
+}
+
+/* Selected rows / links */
+a:link, a:visited { color: var(--felna-red-dark); }
+.object-tools a:link, .object-tools a:visited {
+  background: var(--gram-green);
+}
+.object-tools a:hover { background: #159c45; }
+
+/* Toolbar link to the DataTables product manager */
+.felna-toolbar {
+  background: #262626; padding: 8px 40px; border-bottom: 2px solid var(--gram-green);
+}
+.felna-toolbar a {
+  color: #fff !important; text-decoration: none; font-size: 13px;
+  background: var(--gram-green); padding: 5px 12px; border-radius: 4px;
+}
+.felna-toolbar a:hover { background: #159c45; }
+
+/* Submit-row primary button in red */
+.submit-row input.default { background: var(--felna-red); }
+.submit-row input.default:hover { background: var(--felna-red-dark); }
