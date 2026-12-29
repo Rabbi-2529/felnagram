@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><h3>Courier providers</h3></div>
+  <div class="prov-grid">
+    {% for p in providers %}
+      <div class="prov {% if p.configured %}ok{% endif %}">
+        <b>{{ p.label }}</b>
+        {% if p.value == 'manual' %}
+          <span class="prov-tag always">Always available</span>
+          <small>Record a tracking number by hand.</small>
+        {% elif p.configured %}
+          <span class="prov-tag ok">Connected</span>
+          <small>API keys configured.</small>
+        {% else %}
+          <span class="prov-tag off">Not configured</span>
+          <small>Add API keys as env vars to enable.</small>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <p class="od-hint" style="margin-top:14px;">
+    Steadfast keys: set <code>STEADFAST_API_KEY</code> and <code>STEADFAST_SECRET_KEY</code>
+    (and optionally <code>STEADFAST_BASE_URL</code>) in the server environment, then restart.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h3>Recent shipments ({{ total_shipments }})</h3></div>
+  <table class="dash-table">
+    <thead><tr><th>Order</th><th>Courier</th><th>Tracking</th><th>Status</th><th class="r">COD</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for s in shipments %}
+        <tr>
+          <td><a class="dt-ordno" href="{% url 'dashboard:order_detail' s.order.order_number %}">{{ s.order.order_number }}</a></td>
+          <td>{{ s.get_courier_display }}</td>
+          <td>{{ s.tracking_code|default:s.consignment_id|default:"—" }}</td>
+          <td><span class="pill ship-{{ s.status }}">{{ s.get_status_display }}</span></td>
+          <td class="r">৳{{ s.cod_amount }}</td>
+          <td>{{ s.created_at|date:"d M, H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No shipments yet. Open an order and “Send to courier”.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

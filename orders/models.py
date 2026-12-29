@@ -54,6 +54,7 @@ class Order(models.Model):
     is_paid = models.BooleanField(default=False)
     paid_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField(max_length=300, blank=True)
+    admin_note = models.TextField(blank=True)  # internal, staff-only
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -175,3 +176,47 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.unit_price * self.quantity
+
+
+# ---------------------------------------------------------------- shipments (A4)
+class Courier(models.TextChoices):
+    MANUAL = 'manual', 'Manual / Other'
+    STEADFAST = 'steadfast', 'Steadfast'
+    PATHAO = 'pathao', 'Pathao'
+    REDX = 'redx', 'RedX'
+
+
+class ShipmentStatus(models.TextChoices):
+    PENDING = 'pending', 'Pending'
+    IN_REVIEW = 'in_review', 'In review'
+    PICKED = 'picked', 'Picked up'
+    IN_TRANSIT = 'in_transit', 'In transit'
+    DELIVERED = 'delivered', 'Delivered'
+    PARTIAL = 'partial', 'Partially delivered'
+    RETURNED = 'returned', 'Returned'
+    CANCELLED = 'cancelled', 'Cancelled'
+    UNKNOWN = 'unknown', 'Unknown'
+
+
+class Shipment(models.Model):
+    """A consignment handed to a courier for one order (Phase A4)."""
+
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name='shipment')
+    courier = models.CharField(max_length=20, choices=Courier.choices, default=Courier.MANUAL)
+    consignment_id = models.CharField(max_length=80, blank=True)  # courier-side id
+    tracking_code = models.CharField(max_length=80, blank=True)
+    tracking_url = models.URLField(blank=True)
+    status = models.CharField(max_length=15, choices=ShipmentStatus.choices,
+                              default=ShipmentStatus.PENDING)
+    cod_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    raw_response = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.get_courier_display()} · {self.tracking_code or self.consignment_id or "—"}'

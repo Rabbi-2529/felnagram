@@ -218,6 +218,12 @@ if not DEBUG:
         },
     }
 
+# Courier (Steadfast) API credentials — set these as env vars in production.
+STEADFAST_API_KEY = os.environ.get('STEADFAST_API_KEY', '')
+STEADFAST_SECRET_KEY = os.environ.get('STEADFAST_SECRET_KEY', '')
+STEADFAST_BASE_URL = os.environ.get('STEADFAST_BASE_URL', 'https://portal.packzy.com/api/v1')
+
+
 # CSRF trusted origins (comma-separated https URLs) for the deployed domain(s).
 CSRF_TRUSTED_ORIGINS = [
     o for o in os.environ.get(

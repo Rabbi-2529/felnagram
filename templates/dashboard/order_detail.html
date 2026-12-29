@@ -1,0 +1,148 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<a class="dash-back" href="{% url 'dashboard:orders' %}">← All orders</a>
+
+<div class="od-head">
+  <div>
+    <h2>{{ order.order_number }}
+      <span class="pill s-{{ order.status }}">{{ order.get_status_display }}</span>
+      {% if order.is_paid %}<span class="pill s-paid">Paid</span>{% else %}<span class="pill s-pending">Unpaid</span>{% endif %}
+    </h2>
+    <p class="od-sub">Placed {{ order.created_at|date:"d M Y, H:i" }} · {{ order.get_payment_method_display }}</p>
+  </div>
+  <div class="od-head-actions">
+    <a class="btn-ghost" href="{% url 'orders:invoice' order.order_number %}" target="_blank">🧾 Invoice</a>
+  </div>
+</div>
+
+<div class="od-grid">
+  <!-- LEFT: items + totals -->
+  <section class="panel">
+    <div class="panel-head"><h3>Items ({{ items|length }})</h3></div>
+    <table class="dash-table">
+      <thead><tr><th>Product</th><th>Variant</th><th class="r">Price</th><th class="r">Qty</th><th class="r">Total</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td><b>{{ it.product_name }}</b><br><small>{{ it.sku }}</small></td>
+            <td>{{ it.color }}{% if it.size %} / {{ it.size }}{% endif %}</td>
+            <td class="r">৳{{ it.unit_price }}</td>
+            <td class="r">{{ it.quantity }}</td>
+            <td class="r"><b>৳{{ it.line_total }}</b></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="od-totals">
+      <div><span>Subtotal</span><span>৳{{ order.subtotal }}</span></div>
+      {% if order.discount %}<div class="disc"><span>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><span>−৳{{ order.discount }}</span></div>{% endif %}
+      <div><span>Shipping</span><span>৳{{ order.shipping_fee }}</span></div>
+      <div class="grand"><span>Total</span><span>৳{{ order.total }}</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: customer + actions -->
+  <div class="od-side">
+    <section class="panel">
+      <div class="panel-head"><h3>Customer</h3></div>
+      <div class="od-info">
+        <b>{{ order.full_name }}</b>
+        <div>📞 {{ order.phone }}</div>
+        {% if order.email %}<div>✉ {{ order.email }}</div>{% endif %}
+        <div class="od-addr">📍 {{ order.shipping_address }}{% if order.thana %}, {{ order.thana }}{% endif %}{% if order.district %}, {{ order.district }}{% endif %}</div>
+        {% if order.note %}<div class="od-cnote">“{{ order.note }}”</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Update status</h3></div>
+      <form method="post" class="od-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="status">
+        <select name="status">
+          {% for v, label in status_choices %}
+            <option value="{{ v }}" {% if v == order.status %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn-primary" type="submit">Save status</button>
+      </form>
+      <p class="od-hint">Changing status emails the customer automatically.</p>
+      <form method="post" class="od-paid">
+        {% csrf_token %}
+        {% if order.is_paid %}
+          <input type="hidden" name="action" value="mark_unpaid">
+          <button class="btn-ghost" type="submit">Mark as unpaid</button>
+          <small>Paid {{ order.paid_at|date:"d M Y, H:i" }}</small>
+        {% else %}
+          <input type="hidden" name="action" value="mark_paid">
+          <button class="btn-green" type="submit">Mark as paid</button>
+        {% endif %}
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Delivery / Courier</h3></div>
+      {% if shipment %}
+        <div class="od-ship">
+          <div class="od-ship-row"><span>Courier</span><b>{{ shipment.get_courier_display }}</b></div>
+          <div class="od-ship-row"><span>Status</span><span class="pill ship-{{ shipment.status }}">{{ shipment.get_status_display }}</span></div>
+          {% if shipment.tracking_code %}
+            <div class="od-ship-row"><span>Tracking</span>
+              {% if shipment.tracking_url %}<a href="{{ shipment.tracking_url }}" target="_blank"><b>{{ shipment.tracking_code }}</b></a>
+              {% else %}<b>{{ shipment.tracking_code }}</b>{% endif %}</div>
+          {% endif %}
+          {% if shipment.consignment_id %}<div class="od-ship-row"><span>Consignment</span><b>{{ shipment.consignment_id }}</b></div>{% endif %}
+          <div class="od-ship-row"><span>COD</span><b>৳{{ shipment.cod_amount }}</b></div>
+          {% if shipment.note %}<div class="od-ship-note">{{ shipment.note }}</div>{% endif %}
+        </div>
+        {% if shipment.courier != 'manual' and shipment.consignment_id %}
+          <form method="post" action="{% url 'dashboard:shipment_refresh' order.order_number %}" style="margin-top:12px;">
+            {% csrf_token %}
+            <button class="btn-ghost" type="submit">↻ Refresh status</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <form method="post" action="{% url 'dashboard:order_send_courier' order.order_number %}" class="od-form col">
+          {% csrf_token %}
+          <label class="od-flabel">Courier</label>
+          <select name="courier" id="courier-select">
+            {% for c in couriers %}
+              <option value="{{ c.value }}">{{ c.label }}{% if not c.configured and c.value != 'manual' %} — no API key{% endif %}</option>
+            {% endfor %}
+          </select>
+          <div id="manual-track">
+            <label class="od-flabel">Tracking number (optional)</label>
+            <input type="text" name="tracking_code" placeholder="courier tracking id">
+          </div>
+          <label class="od-flabel">Note (optional)</label>
+          <input type="text" name="courier_note" placeholder="Delivery instructions…">
+          <button class="btn-primary" type="submit">🚚 Send to courier</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Internal note</h3></div>
+      <form method="post" class="od-form col">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="note">
+        <textarea name="admin_note" rows="3" placeholder="Staff-only note…">{{ order.admin_note }}</textarea>
+        <button class="btn-ghost" type="submit">Save note</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var sel = document.getElementById('courier-select'),
+        m = document.getElementById('manual-track');
+    if (!sel || !m) return;
+    function toggle() { m.style.display = (sel.value === 'manual') ? '' : 'none'; }
+    sel.addEventListener('change', toggle); toggle();
+  })();
+</script>
+{% endblock %}

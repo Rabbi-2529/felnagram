@@ -125,3 +125,77 @@ a{text-decoration:none;color:inherit}
   .kpi-row{grid-template-columns:1fr 1fr}
 }
 @media(max-width:560px){.kpi-row{grid-template-columns:1fr}.dash-who{display:none}}
+
+/* ---- Buttons ---- */
+.btn-primary,.btn-green,.btn-ghost{display:inline-block;border:none;cursor:pointer;border-radius:10px;
+  font-weight:700;font-size:14px;padding:11px 18px;transition:.15s;text-align:center}
+.btn-primary{background:var(--grad-brand);color:#fff;box-shadow:0 5px 14px rgba(240,24,76,.28)}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-green{background:var(--grad-green);color:#fff;box-shadow:0 5px 14px rgba(16,185,129,.28)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--felna-red);color:var(--felna-red)}
+
+/* ---- Filters ---- */
+.dash-filters{display:flex;gap:10px}
+.dash-filters select{padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:#fff;cursor:pointer}
+
+/* ---- DataTables theming ---- */
+.dash-dt{border-collapse:collapse;font-size:14px}
+table.dataTable thead th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+  padding:10px 10px;border-bottom:2px solid var(--line)!important}
+table.dataTable tbody td{padding:12px 10px;border-bottom:1px solid var(--line)}
+table.dataTable tbody tr:hover{background:#fafbfc}
+.dash-dt .r,table.dataTable th.r{text-align:right}
+.dt-ordno{font-weight:700;color:var(--felna-red)}
+.dt-view{color:var(--gram-green);font-weight:600;white-space:nowrap}
+.dataTables_wrapper .dataTables_filter input{border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin-left:8px}
+.dataTables_wrapper .dataTables_length select{border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current{background:var(--felna-red)!important;color:#fff!important;border-radius:7px;border:none!important}
+.dataTables_wrapper .dataTables_paginate .paginate_button{border-radius:7px;padding:5px 11px}
+.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_filter,.dataTables_wrapper .dataTables_length{color:var(--muted);font-size:13px;margin-bottom:12px}
+
+/* ---- Order detail ---- */
+.dash-back{display:inline-block;margin-bottom:14px;color:var(--muted);font-weight:600;font-size:14px}
+.dash-back:hover{color:var(--felna-red)}
+.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.od-head h2{margin:0;font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.od-sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.od-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;align-items:start}
+.od-side{display:flex;flex-direction:column;gap:18px}
+.od-totals{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.od-totals div{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}
+.od-totals .disc span:last-child{color:#0C9268;font-weight:700}
+.od-totals .grand{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:17px;font-weight:800}
+.od-info{font-size:14px;line-height:1.7}
+.od-info b{font-size:15px}
+.od-addr{margin-top:6px;color:#444}
+.od-cnote{margin-top:10px;background:var(--bg);border-radius:9px;padding:9px 12px;color:#555;font-style:italic;font-size:13px}
+.od-form{display:flex;gap:10px}
+.od-form.col{flex-direction:column}
+.od-form select,.od-form textarea{flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+.od-hint{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.od-paid{margin-top:14px;display:flex;align-items:center;gap:12px}
+.od-paid small{color:var(--muted)}
+@media(max-width:900px){.od-grid{grid-template-columns:1fr}}
+
+/* ---- A4 Couriers ---- */
+.od-flabel{font-weight:600;font-size:13px;margin-bottom:-2px}
+.od-form.col input{padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;width:100%}
+.od-ship-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.od-ship-row span:first-child{color:var(--muted)}
+.od-ship-note{margin-top:10px;background:var(--bg);border-radius:9px;padding:9px 12px;font-size:13px;color:#555}
+.pill.ship-pending{background:#F6A609}.pill.ship-in_review{background:#9333ea}
+.pill.ship-picked,.pill.ship-in_transit{background:#0ea5e9}
+.pill.ship-delivered{background:#10B981}.pill.ship-partial{background:#f59e0b}
+.pill.ship-returned,.pill.ship-cancelled{background:#ef4444}.pill.ship-unknown{background:#9aa0ac}
+.prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.prov{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.prov.ok{border-color:#bbf0db;background:#f4fdf9}
+.prov b{font-size:15px}
+.prov small{color:var(--muted);font-size:12.5px}
+.prov-tag{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.prov-tag.ok{background:#d6f7e9;color:#0C9268}
+.prov-tag.off{background:#fee8ec;color:var(--felna-red)}
+.prov-tag.always{background:#e9ecf5;color:#55607a}
+.od-head-actions{display:flex;gap:10px}
+code{background:#eef0f4;padding:2px 7px;border-radius:5px;font-size:12.5px}
