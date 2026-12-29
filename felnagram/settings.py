@@ -29,7 +29,10 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('FELNAGRAM_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = os.environ.get('FELNAGRAM_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = os.environ.get(
+    'FELNAGRAM_ALLOWED_HOSTS',
+    'localhost,127.0.0.1,felnagram.com,www.felnagram.com',
+).split(',')
 
 
 # Application definition
@@ -210,7 +213,10 @@ if not DEBUG:
 
 # CSRF trusted origins (comma-separated https URLs) for the deployed domain(s).
 CSRF_TRUSTED_ORIGINS = [
-    o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o
+    o for o in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'https://felnagram.com,https://www.felnagram.com',
+    ).split(',') if o
 ]
 
 # Security hardening — on automatically once DEBUG is off.
