@@ -1,0 +1,161 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<a class="dash-back" href="{% url 'dashboard:products' %}">← All products</a>
+
+<div class="od-head">
+  <div>
+    <h2>{% if creating %}New product{% else %}{{ product.name }}{% endif %}</h2>
+    {% if not creating %}<p class="od-sub">{{ product.sku }} ·
+      <a href="{{ product.get_absolute_url }}" target="_blank">view on store ↗</a></p>{% endif %}
+  </div>
+</div>
+
+{% if form.non_field_errors %}<div class="form-err">{{ form.non_field_errors }}</div>{% endif %}
+
+<!-- ===== Main product form ===== -->
+<form method="post" class="pf">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save">
+  <div class="pf-grid">
+    <section class="panel">
+      <div class="panel-head"><h3>Basics</h3></div>
+      <div class="f-row"><label>Name</label>{{ form.name }}{{ form.name.errors }}</div>
+      <div class="f-row"><label>SKU / style code</label>{{ form.sku }}{{ form.sku.errors }}</div>
+      <div class="f-two">
+        <div class="f-row"><label>Category</label>{{ form.category }}{{ form.category.errors }}</div>
+        <div class="f-row"><label>Brand</label>{{ form.brand }}</div>
+      </div>
+      <div class="f-two">
+        <div class="f-row"><label>Fabric</label>{{ form.fabric_type }}</div>
+        <div class="f-row"><label>Pattern</label>{{ form.pattern }}</div>
+      </div>
+      <div class="f-row"><label>Short description</label>{{ form.short_description }}</div>
+      <div class="f-row"><label>Description</label>{{ form.description }}</div>
+      <div class="f-two">
+        <div class="f-row"><label>GSM / weight</label>{{ form.gsm }}</div>
+        <div class="f-row"><label>Care instructions</label>{{ form.care_instructions }}</div>
+      </div>
+    </section>
+
+    <div class="pf-side">
+      <section class="panel">
+        <div class="panel-head"><h3>Pricing</h3></div>
+        <div class="f-row"><label>Price (৳)</label>{{ form.price }}{{ form.price.errors }}</div>
+        <div class="f-row"><label>Sale price (৳)</label>{{ form.sale_price }}{{ form.sale_price.errors }}</div>
+        <p class="od-hint">Leave sale blank for no discount.</p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Visibility</h3></div>
+        <label class="f-check">{{ form.is_active }} Active (visible in store)</label>
+        <label class="f-check">{{ form.is_featured }} Featured on home</label>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>SEO</h3></div>
+        <div class="f-row"><label>Meta title</label>{{ form.meta_title }}</div>
+        <div class="f-row"><label>Meta description</label>{{ form.meta_description }}</div>
+      </section>
+      <button class="btn-primary pf-save" type="submit">💾 {% if creating %}Create product{% else %}Save changes{% endif %}</button>
+    </div>
+  </div>
+</form>
+
+{% if creating %}
+  <p class="od-hint" style="margin-top:14px;">Images and variants can be added once the product is created.</p>
+{% else %}
+  <!-- ===== Images ===== -->
+  <section class="panel">
+    <div class="panel-head"><h3>Images ({{ images|length }})</h3></div>
+    <div class="img-grid">
+      {% for im in images %}
+        <div class="img-cell {% if im.is_primary %}primary{% endif %}">
+          <img src="{{ im.image.url }}" alt="{{ im.alt_text }}">
+          {% if im.is_primary %}<span class="img-badge">Primary</span>{% endif %}
+          {% if im.color %}<span class="img-color">{{ im.color.name }}</span>{% endif %}
+          <div class="img-acts">
+            {% if not im.is_primary %}
+              <form method="post"><!---->{% csrf_token %}
+                <input type="hidden" name="action" value="set_primary">
+                <input type="hidden" name="image_id" value="{{ im.id }}">
+                <button class="mini" type="submit">Set primary</button></form>
+            {% endif %}
+            <form method="post" onsubmit="return confirm('Delete this image?')">{% csrf_token %}
+              <input type="hidden" name="action" value="delete_image">
+              <input type="hidden" name="image_id" value="{{ im.id }}">
+              <button class="mini danger" type="submit">Delete</button></form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="od-hint">No images yet.</p>
+      {% endfor %}
+    </div>
+    <form method="post" enctype="multipart/form-data" class="img-add">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_image">
+      <div class="f-row"><label>Add image file</label>{{ image_form.image }}</div>
+      <div class="f-two">
+        <div class="f-row"><label>Colour (optional)</label>{{ image_form.color }}</div>
+        <div class="f-row"><label>Alt text</label>{{ image_form.alt_text }}</div>
+      </div>
+      <label class="f-check">{{ image_form.is_primary }} Make this the primary image</label>
+      <button class="btn-ghost" type="submit">⬆ Upload image</button>
+    </form>
+  </section>
+
+  <!-- ===== Variants ===== -->
+  <section class="panel">
+    <div class="panel-head"><h3>Variants ({{ variants|length }})</h3></div>
+    <table class="dash-table var-table">
+      <thead><tr><th>Colour</th><th>Size</th><th>SKU</th><th>Price override</th><th>Stock</th><th>Active</th><th></th></tr></thead>
+      <tbody>
+        {% for v in variants %}
+          <tr>
+            <td>{{ v.color }}</td>
+            <td>{{ v.size }}</td>
+            <td><small>{{ v.sku }}</small></td>
+            <td><input class="f-in sm" form="vf-{{ v.id }}" type="number" step="0.01" name="price_override" value="{{ v.price_override|default_if_none:'' }}" placeholder="—"></td>
+            <td><input class="f-in sm" form="vf-{{ v.id }}" type="number" name="stock" value="{{ v.stock }}"></td>
+            <td class="c"><input form="vf-{{ v.id }}" type="checkbox" name="is_active" {% if v.is_active %}checked{% endif %}></td>
+            <td class="r nowrap">
+              <button class="mini" form="vf-{{ v.id }}" type="submit">Save</button>
+              <button class="mini danger" form="vd-{{ v.id }}" type="submit">Del</button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty">No variants yet — add colour/size combinations below.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% for v in variants %}
+      <form id="vf-{{ v.id }}" method="post" hidden>{% csrf_token %}
+        <input type="hidden" name="action" value="update_variant">
+        <input type="hidden" name="variant_id" value="{{ v.id }}"></form>
+      <form id="vd-{{ v.id }}" method="post" hidden
+            onsubmit="return confirm('Delete variant {{ v.color }}/{{ v.size }}?')">{% csrf_token %}
+        <input type="hidden" name="action" value="delete_variant">
+        <input type="hidden" name="variant_id" value="{{ v.id }}"></form>
+    {% endfor %}
+    <form method="post" class="var-add">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_variant">
+      <div class="var-add-row">
+        {{ variant_form.color }}{{ variant_form.size }}{{ variant_form.sku }}
+        {{ variant_form.price_override }}{{ variant_form.stock }}
+        <button class="btn-green" type="submit">+ Add variant</button>
+      </div>
+      <p class="od-hint">SKU must be unique. Price override is optional (defaults to the product price).</p>
+    </form>
+  </section>
+
+  <!-- ===== Danger ===== -->
+  <section class="panel danger-zone">
+    <div class="panel-head"><h3>Delete product</h3></div>
+    <form method="post" action="{% url 'dashboard:product_delete' product.id %}"
+          onsubmit="return confirm('Permanently delete “{{ product.name }}” and all its variants & images? This cannot be undone.')">
+      {% csrf_token %}
+      <p class="od-hint">Removes the product, its variants and images. Orders that reference it keep their saved item snapshots.</p>
+      <button class="btn-danger" type="submit">Delete this product</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

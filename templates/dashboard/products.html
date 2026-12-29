@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h3>All products</h3>
+    <div class="dash-filters">
+      <select id="f-cat">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+      <select id="f-active">
+        <option value="">Active + inactive</option>
+        <option value="1">Active only</option>
+        <option value="0">Inactive only</option>
+      </select>
+      <a class="btn-primary" href="{% url 'dashboard:product_create' %}">+ New product</a>
+    </div>
+  </div>
+  <table id="products-table" class="display dash-dt" style="width:100%">
+    <thead>
+      <tr>
+        <th></th><th>Name</th><th>SKU</th><th>Category</th>
+        <th class="r">Price</th><th class="r">Stock</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+  </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script>
+jQuery(function ($) {
+  var table = $('#products-table').DataTable({
+    processing: true, serverSide: true, order: [[1, 'asc']],
+    ajax: {
+      url: '{% url "dashboard:products_data" %}',
+      data: function (d) { d.category = $('#f-cat').val(); d.active = $('#f-active').val(); }
+    },
+    columns: [
+      { data: 'thumb', orderable: false, className: 'col-thumb', render: function (v) {
+          return v ? '<img class="p-thumb" src="' + v + '">' : '<span class="p-thumb empty">—</span>'; } },
+      { data: null, render: function (v, t, row) {
+          var feat = row.featured ? ' <span class="chip-feat">★</span>' : '';
+          return '<a class="dt-ordno" href="' + row.url + '">' + row.name + '</a>' + feat +
+                 '<br><small>' + row.variants + ' variant' + (row.variants === 1 ? '' : 's') + '</small>'; } },
+      { data: 'sku' },
+      { data: 'category' },
+      { data: null, className: 'r', render: function (v, t, row) {
+          var s = row.on_sale ? ' <span class="chip-sale">sale</span>' : '';
+          return '<b>৳' + row.price + '</b>' + s; } },
+      { data: 'stock', className: 'r', render: function (v) {
+          var cls = v > 0 ? '' : ' class="oos"';
+          return '<span' + cls + '>' + v + '</span>'; } },
+      { data: null, render: function (v, t, row) {
+          return row.active ? '<span class="pill s-confirmed">Active</span>'
+                            : '<span class="pill s-cancelled">Inactive</span>'; } },
+      { data: null, orderable: false, className: 'r', render: function (v, t, row) {
+          return '<a class="dt-view" href="' + row.url + '">Edit →</a>'; } },
+    ],
+    language: { search: 'Search:', lengthMenu: 'Show _MENU_', info: '_START_–_END_ of _TOTAL_' },
+    pageLength: 25,
+  });
+  $('#f-cat, #f-active').on('change', function () { table.ajax.reload(); });
+});
+</script>
+{% endblock %}

@@ -325,3 +325,217 @@ def couriers_page(request):
         'shipments': shipments,
         'total_shipments': Shipment.objects.count(),
     })
+
+
+# ================================================================ A2: Products
+from django.db.models import Prefetch  # noqa: E402
+from catalog.models import (  # noqa: E402
+    Category, Color, ProductImage, ProductVariant, Size,
+)
+from .forms import ImageForm, ProductForm, VariantForm  # noqa: E402
+
+
+@staff_required
+def products_list(request):
+    return render(request, 'dashboard/products.html', {
+        'active': 'products',
+        'page_title': 'Products',
+        'categories': Category.objects.select_related('department').all(),
+    })
+
+
+@staff_required
+def products_data(request):
+    base = Product.objects.select_related('category').prefetch_related('variants', 'images')
+    qs = base
+    cat = request.GET.get('category', '').strip()
+    active = request.GET.get('active', '').strip()
+    if cat:
+        qs = qs.filter(category_id=cat)
+    if active == '1':
+        qs = qs.filter(is_active=True)
+    elif active == '0':
+        qs = qs.filter(is_active=False)
+
+    search = request.GET.get('search[value]', '').strip()
+    if search:
+        qs = qs.filter(Q(name__icontains=search) | Q(sku__icontains=search))
+
+    records_total = base.count()
+    records_filtered = qs.count()
+
+    columns = [None, 'name', 'sku', 'category__name', 'price', None, None, None]
+    try:
+        col = int(request.GET.get('order[0][column]', 1))
+    except (TypeError, ValueError):
+        col = 1
+    field = columns[col] if 0 <= col < len(columns) else None
+    field = field or 'name'
+    if request.GET.get('order[0][dir]', 'asc') == 'desc':
+        field = '-' + field
+    qs = qs.order_by(field, '-id')
+
+    try:
+        start = int(request.GET.get('start', 0))
+        length = int(request.GET.get('length', 25))
+    except (TypeError, ValueError):
+        start, length = 0, 25
+    page = qs[start:start + length if length >= 0 else None]
+
+    data = []
+    for p in page:
+        img = p.primary_image
+        data.append({
+            'id': p.id,
+            'thumb': img.url if img else '',
+            'name': p.name,
+            'sku': p.sku,
+            'category': str(p.category.name),
+            'price': str(p.current_price),
+            'on_sale': p.is_on_sale,
+            'stock': p.total_stock,
+            'variants': p.variants.count(),
+            'active': p.is_active,
+            'featured': p.is_featured,
+            'url': reverse('dashboard:product_edit', args=[p.id]),
+        })
+    return JsonResponse({
+        'draw': int(request.GET.get('draw', 1)),
+        'recordsTotal': records_total,
+        'recordsFiltered': records_filtered,
+        'data': data,
+    })
+
+
+@staff_required
+def product_create(request):
+    if request.method == 'POST':
+        form = ProductForm(request.POST)
+        if form.is_valid():
+            product = form.save()
+            messages.success(request, f'Created “{product.name}”. Now add images and variants.')
+            return redirect('dashboard:product_edit', pk=product.pk)
+    else:
+        form = ProductForm()
+    return render(request, 'dashboard/product_form.html', {
+        'active': 'products',
+        'page_title': 'New product',
+        'form': form,
+        'creating': True,
+    })
+
+
+@staff_required
+def product_edit(request, pk):
+    product = get_object_or_404(
+        Product.objects.prefetch_related('variants__color', 'variants__size', 'images__color'),
+        pk=pk)
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'save')
+        resp = _handle_product_action(request, product, action)
+        if resp:
+            return resp
+        return redirect('dashboard:product_edit', pk=product.pk)
+
+    form = ProductForm(instance=product)
+    return render(request, 'dashboard/product_form.html', {
+        'active': 'products',
+        'page_title': product.name,
+        'form': form,
+        'product': product,
+        'variant_form': VariantForm(),
+        'image_form': ImageForm(),
+        'variants': product.variants.all(),
+        'images': product.images.all(),
+        'creating': False,
+    })
+
+
+def _handle_product_action(request, product, action):
+    """Dispatch the many POST actions on the edit page. Returns a response
+    only when it must short-circuit (an invalid main form re-render)."""
+    if action == 'save':
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product saved.')
+        else:
+            messages.error(request, 'Please fix the errors below.')
+            return render(request, 'dashboard/product_form.html', {
+                'active': 'products', 'page_title': product.name,
+                'form': form, 'product': product,
+                'variant_form': VariantForm(), 'image_form': ImageForm(),
+                'variants': product.variants.all(), 'images': product.images.all(),
+                'creating': False,
+            })
+
+    elif action == 'add_image':
+        form = ImageForm(request.POST, request.FILES)
+        if form.is_valid():
+            img = form.save(commit=False)
+            img.product = product
+            if img.is_primary:
+                product.images.update(is_primary=False)
+            img.save()
+            messages.success(request, 'Image added.')
+        else:
+            messages.error(request, 'Could not add image (choose a valid image file).')
+
+    elif action == 'delete_image':
+        ProductImage.objects.filter(pk=request.POST.get('image_id'), product=product).delete()
+        messages.success(request, 'Image removed.')
+
+    elif action == 'set_primary':
+        iid = request.POST.get('image_id')
+        if product.images.filter(pk=iid).exists():
+            product.images.update(is_primary=False)
+            product.images.filter(pk=iid).update(is_primary=True)
+            messages.success(request, 'Primary image updated.')
+
+    elif action == 'add_variant':
+        form = VariantForm(request.POST)
+        if form.is_valid():
+            v = form.save(commit=False)
+            v.product = product
+            if product.variants.filter(color=v.color, size=v.size).exists():
+                messages.error(request, 'That colour/size combination already exists.')
+            else:
+                v.save()
+                messages.success(request, 'Variant added.')
+        else:
+            messages.error(request, 'Could not add variant: ' + '; '.join(
+                f'{k}: {", ".join(e)}' for k, e in form.errors.items()))
+
+    elif action == 'update_variant':
+        v = get_object_or_404(ProductVariant, pk=request.POST.get('variant_id'), product=product)
+        try:
+            v.stock = int(request.POST.get('stock', v.stock) or 0)
+        except ValueError:
+            pass
+        po = request.POST.get('price_override', '').strip()
+        v.price_override = po or None
+        v.is_active = request.POST.get('is_active') == 'on'
+        v.save()
+        messages.success(request, f'Variant {v.color}/{v.size} updated.')
+
+    elif action == 'delete_variant':
+        ProductVariant.objects.filter(pk=request.POST.get('variant_id'), product=product).delete()
+        messages.success(request, 'Variant removed.')
+
+    return None
+
+
+@staff_required
+def product_delete(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == 'POST':
+        name = product.name
+        try:
+            product.delete()
+            messages.success(request, f'Deleted “{name}”.')
+            return redirect('dashboard:products')
+        except Exception as e:
+            messages.error(request, f'Could not delete: {e}')
+            return redirect('dashboard:product_edit', pk=pk)
+    return redirect('dashboard:product_edit', pk=pk)
