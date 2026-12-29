@@ -16,6 +16,7 @@ admin.site.index_title = 'Store management'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('dashboard/', include('dashboard.urls')),
     path('sitemap.xml', cache_page(60 * 60)(sitemap), {'sitemaps': SITEMAPS},
          name='sitemap'),
     path('robots.txt', TemplateView.as_view(

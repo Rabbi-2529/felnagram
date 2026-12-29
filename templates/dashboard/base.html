@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }} — FelnaGram Admin{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <a class="dash-brand" href="{% url 'dashboard:home' %}">
+      <span class="dash-mark">FG</span>
+      <span class="dash-word"><b>Felna</b><i>Gram</i><small>Admin</small></span>
+    </a>
+    <nav class="dash-nav">
+      <a class="{% if active == 'home' %}on{% endif %}" href="{% url 'dashboard:home' %}">
+        <span class="ico">▦</span> Dashboard</a>
+      <span class="soon"><span class="ico">🧾</span> Orders <em>soon</em></span>
+      <span class="soon"><span class="ico">👕</span> Products <em>soon</em></span>
+      <span class="soon"><span class="ico">🚚</span> Couriers <em>soon</em></span>
+      <span class="soon"><span class="ico">🏷️</span> Coupons <em>soon</em></span>
+      <span class="soon"><span class="ico">★</span> Reviews <em>soon</em></span>
+      <span class="soon"><span class="ico">👥</span> Customers <em>soon</em></span>
+      <span class="soon"><span class="ico">⚙</span> Settings <em>soon</em></span>
+    </nav>
+    <div class="dash-side-foot">
+      <a href="{% url 'storefront:home' %}" target="_blank">↗ View store</a>
+      <a href="{% url 'admin:index' %}" target="_blank">Django admin</a>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="dash-top">
+      <button class="dash-burger" id="dash-burger" aria-label="Menu">☰</button>
+      <h1>{{ page_title|default:"Dashboard" }}</h1>
+      <div class="dash-user">
+        <a class="dash-store" href="{% url 'storefront:home' %}" target="_blank">↗ View store</a>
+        <span class="dash-who">👤 {{ request.user.first_name|default:request.user.username }}</span>
+        <a class="dash-logout" href="{% url 'dashboard:logout' %}">Logout</a>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="dash-messages">
+        {% for m in messages %}<div class="dash-flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="dash-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var b = document.getElementById('dash-burger'),
+        s = document.getElementById('dash-sidebar');
+    if (b) b.addEventListener('click', function () { s.classList.toggle('open'); });
+  })();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

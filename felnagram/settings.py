@@ -50,6 +50,13 @@ INSTALLED_APPS = [
     'storefront',
     'accounts',
     'orders',
+    'dashboard',
+]
+
+# Email-based auth for the custom admin; keep ModelBackend for username logins.
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.EmailBackend',
+    'django.contrib.auth.backends.ModelBackend',
 ]
 
 MIDDLEWARE = [
