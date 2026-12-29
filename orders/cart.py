@@ -67,7 +67,13 @@ class Cart:
 
     @property
     def shipping_fee(self):
-        return Decimal(settings.SHIPPING_FLAT_FEE) if self.cart else Decimal('0')
+        if not self.cart:
+            return Decimal('0')
+        try:
+            from dashboard.models import StoreSetting
+            return StoreSetting.load().shipping_for(self.subtotal)
+        except Exception:
+            return Decimal(settings.SHIPPING_FLAT_FEE)
 
     # --- Coupons (Phase 10) ---
     @property

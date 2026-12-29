@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h3>Customers ({{ total }})</h3>
+    <form method="get" class="dash-filters">
+      <input class="f-in" type="search" name="q" value="{{ search }}" placeholder="Search name or email…" style="width:240px">
+      <button class="btn-ghost" type="submit">Search</button>
+    </form>
+  </div>
+  <table class="dash-table">
+    <thead><tr><th>Name</th><th>Email</th><th class="r">Orders</th><th class="r">Total spent</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+      {% for u in customers %}
+        <tr>
+          <td><b>{{ u.get_full_name|default:u.username }}</b></td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td class="r">{{ u.order_count }}</td>
+          <td class="r"><b>৳{{ u.spent|floatformat:"-2" }}</b></td>
+          <td class="coup-valid">{{ u.date_joined|date:"d M Y" }}</td>
+          <td class="r"><a class="dt-view" href="{% url 'dashboard:customer_detail' u.id %}">View →</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No customers found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

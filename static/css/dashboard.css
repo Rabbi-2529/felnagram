@@ -258,3 +258,20 @@ a.mini:hover{color:var(--felna-red)}
 .dash-table .nowrap .mini{width:auto;display:inline-block;margin-left:4px}
 .field-note{color:var(--muted);font-size:12px;margin-top:3px}
 .muted{color:var(--muted);font-weight:400;font-size:12px}
+
+/* ---- A6/A8 stat KPIs, segments, reviews, badges ---- */
+.kpi.stat{flex-direction:column;align-items:flex-start;gap:3px}
+.kpi-label{color:var(--muted);font-size:12.5px}
+.kpi-val{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.kpi-row.cols-3{grid-template-columns:repeat(3,1fr)}
+.seg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg a{padding:6px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg a.on{background:#fff;color:var(--felna-red);box-shadow:var(--shadow)}
+.stars{color:#F6A609;letter-spacing:1px;white-space:nowrap}
+.stars .star-off{color:#e2e5ea}
+.rev-body{max-width:340px;font-size:13.5px;color:#444}
+.nav-badge{background:var(--felna-red);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:auto}
+.pill.s-processing{background:#0ea5e9}
+.panel input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.panel input[type=password]:focus{outline:none;border-color:var(--felna-red);box-shadow:0 0 0 3px rgba(240,24,76,.1)}
+.helptext,ul.errorlist+.helptext{color:var(--muted);font-size:12px}

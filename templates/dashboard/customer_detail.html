@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<a class="dash-back" href="{% url 'dashboard:customers' %}">← All customers</a>
+
+<div class="od-head">
+  <div>
+    <h2>{{ customer.get_full_name|default:customer.username }}</h2>
+    <p class="od-sub">{{ customer.email|default:"no email" }} · joined {{ customer.date_joined|date:"d M Y" }}</p>
+  </div>
+</div>
+
+<div class="kpi-row cols-3">
+  <div class="kpi stat"><span class="kpi-label">Orders</span><span class="kpi-val">{{ order_count }}</span></div>
+  <div class="kpi stat"><span class="kpi-label">Paid revenue</span><span class="kpi-val">৳{{ spent|floatformat:"-2" }}</span></div>
+  <div class="kpi stat"><span class="kpi-label">Reviews</span><span class="kpi-val">{{ reviews|length }}</span></div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h3>Orders</h3></div>
+  <table class="dash-table">
+    <thead><tr><th>Order</th><th>Date</th><th class="r">Total</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+        <tr>
+          <td><a class="dt-ordno" href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td>
+          <td class="coup-valid">{{ o.created_at|date:"d M Y, H:i" }}</td>
+          <td class="r"><b>৳{{ o.total }}</b></td>
+          <td>{{ o.get_payment_method_display }}{% if o.is_paid %} <span class="yes">✓</span>{% endif %}</td>
+          <td><span class="pill s-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No orders yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if reviews %}
+<section class="panel">
+  <div class="panel-head"><h3>Reviews</h3></div>
+  <table class="dash-table">
+    <thead><tr><th>Product</th><th>Rating</th><th>Review</th><th>State</th></tr></thead>
+    <tbody>
+      {% for r in reviews %}
+        <tr>
+          <td>{{ r.product.name }}</td>
+          <td class="stars">{% for s in r.stars %}★{% endfor %}</td>
+          <td class="rev-body">{{ r.body|default:"—"|truncatewords:20 }}</td>
+          <td>{% if r.is_approved %}<span class="pill s-confirmed">Approved</span>{% else %}<span class="pill s-pending">Pending</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

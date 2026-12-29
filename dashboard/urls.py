@@ -31,4 +31,19 @@ urlpatterns = [
     path('coupons/new/', views.coupon_create, name='coupon_create'),
     path('coupons/<int:pk>/', views.coupon_edit, name='coupon_edit'),
     path('coupons/<int:pk>/delete/', views.coupon_delete, name='coupon_delete'),
+
+    # A6 — Reviews
+    path('reviews/', views.reviews_list, name='reviews'),
+    path('reviews/<int:pk>/action/', views.review_action, name='review_action'),
+
+    # A6 — Customers
+    path('customers/', views.customers_list, name='customers'),
+    path('customers/<int:pk>/', views.customer_detail, name='customer_detail'),
+
+    # A7 — Settings
+    path('settings/', views.settings_page, name='settings'),
+
+    # A8 — Reports
+    path('reports/', views.reports_page, name='reports'),
+    path('reports/export/', views.reports_export, name='reports_export'),
 ]

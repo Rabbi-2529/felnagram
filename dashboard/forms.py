@@ -115,3 +115,39 @@ class CouponForm(forms.ModelForm):
         if vf and vt and vt < vf:
             self.add_error('valid_to', '“Valid to” must be after “valid from”.')
         return data
+
+
+class StoreSettingForm(forms.ModelForm):
+    class Meta:
+        from dashboard.models import StoreSetting
+        model = StoreSetting
+        fields = ['shipping_flat_fee', 'free_shipping_threshold',
+                  'support_phone', 'support_email', 'announcement']
+        widgets = {
+            'shipping_flat_fee': forms.NumberInput(attrs={'class': 'f-in', 'step': '0.01'}),
+            'free_shipping_threshold': forms.NumberInput(attrs={'class': 'f-in', 'step': '0.01'}),
+            'support_phone': forms.TextInput(attrs={'class': 'f-in'}),
+            'support_email': forms.EmailInput(attrs={'class': 'f-in'}),
+            'announcement': forms.TextInput(attrs={'class': 'f-in'}),
+        }
+
+
+class AccountForm(forms.ModelForm):
+    class Meta:
+        from django.contrib.auth import get_user_model
+        model = get_user_model()
+        fields = ['first_name', 'last_name', 'email']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'f-in'}),
+            'last_name': forms.TextInput(attrs={'class': 'f-in'}),
+            'email': forms.EmailInput(attrs={'class': 'f-in'}),
+        }
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip()
+        if email:
+            User = self.Meta.model
+            dupe = User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk)
+            if dupe.exists():
+                raise forms.ValidationError('Another account already uses this email.')
+        return email

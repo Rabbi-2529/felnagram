@@ -20,16 +20,23 @@
       <a class="{% if active == 'home' %}on{% endif %}" href="{% url 'dashboard:home' %}">
         <span class="ico">▦</span> Dashboard</a>
       <a class="{% if active == 'orders' %}on{% endif %}" href="{% url 'dashboard:orders' %}">
-        <span class="ico">🧾</span> Orders</a>
+        <span class="ico">🧾</span> Orders
+        {% if dash_pending_orders %}<span class="nav-badge">{{ dash_pending_orders }}</span>{% endif %}</a>
       <a class="{% if active == 'products' %}on{% endif %}" href="{% url 'dashboard:products' %}">
         <span class="ico">👕</span> Products</a>
       <a class="{% if active == 'couriers' %}on{% endif %}" href="{% url 'dashboard:couriers' %}">
         <span class="ico">🚚</span> Couriers</a>
       <a class="{% if active == 'coupons' %}on{% endif %}" href="{% url 'dashboard:coupons' %}">
         <span class="ico">🏷️</span> Coupons</a>
-      <span class="soon"><span class="ico">★</span> Reviews <em>soon</em></span>
-      <span class="soon"><span class="ico">👥</span> Customers <em>soon</em></span>
-      <span class="soon"><span class="ico">⚙</span> Settings <em>soon</em></span>
+      <a class="{% if active == 'reviews' %}on{% endif %}" href="{% url 'dashboard:reviews' %}">
+        <span class="ico">★</span> Reviews
+        {% if dash_pending_reviews %}<span class="nav-badge">{{ dash_pending_reviews }}</span>{% endif %}</a>
+      <a class="{% if active == 'customers' %}on{% endif %}" href="{% url 'dashboard:customers' %}">
+        <span class="ico">👥</span> Customers</a>
+      <a class="{% if active == 'reports' %}on{% endif %}" href="{% url 'dashboard:reports' %}">
+        <span class="ico">📊</span> Reports</a>
+      <a class="{% if active == 'settings' %}on{% endif %}" href="{% url 'dashboard:settings' %}">
+        <span class="ico">⚙</span> Settings</a>
     </nav>
     <div class="dash-side-foot">
       <a href="{% url 'storefront:home' %}" target="_blank">↗ View store</a>

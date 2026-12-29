@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h3>Product reviews</h3>
+    <div class="seg">
+      <a class="{% if not status %}on{% endif %}" href="?">All ({{ count_all }})</a>
+      <a class="{% if status == 'pending' %}on{% endif %}" href="?status=pending">Pending ({{ count_pending }})</a>
+      <a class="{% if status == 'approved' %}on{% endif %}" href="?status=approved">Approved</a>
+    </div>
+  </div>
+  <table class="dash-table">
+    <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th>State</th><th></th></tr></thead>
+    <tbody>
+      {% for r in reviews %}
+        <tr>
+          <td><a class="dt-ordno" href="{{ r.product.get_absolute_url }}" target="_blank">{{ r.product.name }}</a></td>
+          <td>{{ r.user.get_full_name|default:r.user.username }}</td>
+          <td class="stars">{% for s in r.stars %}★{% endfor %}{% for s in r.empty_stars %}<span class="star-off">★</span>{% endfor %}</td>
+          <td class="rev-body">{% if r.title %}<b>{{ r.title }}</b><br>{% endif %}{{ r.body|default:"—"|truncatewords:30 }}</td>
+          <td class="coup-valid">{{ r.created_at|date:"d M Y" }}</td>
+          <td>{% if r.is_approved %}<span class="pill s-confirmed">Approved</span>{% else %}<span class="pill s-pending">Pending</span>{% endif %}</td>
+          <td class="r nowrap">
+            <form method="post" action="{% url 'dashboard:review_action' r.id %}" style="display:inline">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              {% if r.is_approved %}
+                <input type="hidden" name="action" value="unapprove"><button class="mini" type="submit">Hide</button>
+              {% else %}
+                <input type="hidden" name="action" value="approve"><button class="mini" type="submit">Approve</button>
+              {% endif %}
+            </form>
+            <form method="post" action="{% url 'dashboard:review_action' r.id %}" style="display:inline"
+                  onsubmit="return confirm('Delete this review?')">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <input type="hidden" name="action" value="delete"><button class="mini danger" type="submit">Del</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">No reviews{% if status %} in this view{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

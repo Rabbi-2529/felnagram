@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h3>Sales report</h3>
+    <form method="get" class="dash-filters">
+      <input class="f-in" type="date" name="from" value="{{ start|date:'Y-m-d' }}">
+      <span style="align-self:center;color:var(--muted)">→</span>
+      <input class="f-in" type="date" name="to" value="{{ end|date:'Y-m-d' }}">
+      <button class="btn-primary" type="submit">Apply</button>
+      <a class="btn-ghost" href="{% url 'dashboard:reports_export' %}?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}">⬇ Export CSV</a>
+    </form>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi stat"><span class="kpi-label">Revenue</span><span class="kpi-val">৳{{ revenue|floatformat:"-2" }}</span></div>
+    <div class="kpi stat"><span class="kpi-label">Orders</span><span class="kpi-val">{{ order_count }}</span></div>
+    <div class="kpi stat"><span class="kpi-label">Paid orders</span><span class="kpi-val">{{ paid_count }}</span></div>
+    <div class="kpi stat"><span class="kpi-label">Units sold</span><span class="kpi-val">{{ units }}</span></div>
+    <div class="kpi stat"><span class="kpi-label">Avg order</span><span class="kpi-val">৳{{ avg|floatformat:"-2" }}</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h3>Revenue — {{ start|date:"d M" }} to {{ end|date:"d M Y" }}</h3></div>
+  <canvas id="repChart" height="90"></canvas>
+</section>
+
+<div class="pf-grid">
+  <section class="panel">
+    <div class="panel-head"><h3>By status</h3></div>
+    <table class="dash-table">
+      <thead><tr><th>Status</th><th class="r">Orders</th><th class="r">Value</th></tr></thead>
+      <tbody>
+        {% for label, n, v in status_rows %}
+          <tr><td>{{ label }}</td><td class="r">{{ n }}</td><td class="r">৳{{ v|floatformat:"-2" }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="empty">No orders in range.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h3>Top products</h3></div>
+    <table class="dash-table">
+      <thead><tr><th>Product</th><th class="r">Units</th><th class="r">Revenue</th></tr></thead>
+      <tbody>
+        {% for t in top %}
+          <tr><td>{{ t.product_name }}</td><td class="r">{{ t.qty }}</td><td class="r">৳{{ t.rev|floatformat:"-2" }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="empty">No sales in range.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  var ctx = document.getElementById('repChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [{
+        label: 'Revenue (৳)', data: {{ chart_values|safe }},
+        borderColor: '#F0184C', backgroundColor: 'rgba(240,24,76,.08)',
+        fill: true, tension: .3, pointRadius: 2,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

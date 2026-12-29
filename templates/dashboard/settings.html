@@ -1,0 +1,71 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="pf-grid">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <!-- Store settings -->
+    <section class="panel">
+      <div class="panel-head"><h3>Store settings</h3></div>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="form" value="store">
+        <div class="f-two">
+          <div class="f-row"><label>Flat delivery fee (৳)</label>{{ store_form.shipping_flat_fee }}{{ store_form.shipping_flat_fee.errors }}</div>
+          <div class="f-row"><label>Free shipping over (৳)</label>{{ store_form.free_shipping_threshold }}{{ store_form.free_shipping_threshold.errors }}
+            <span class="field-note">0 disables free shipping.</span></div>
+        </div>
+        <div class="f-two">
+          <div class="f-row"><label>Support phone</label>{{ store_form.support_phone }}</div>
+          <div class="f-row"><label>Support email</label>{{ store_form.support_email }}</div>
+        </div>
+        <div class="f-row"><label>Announcement bar text</label>{{ store_form.announcement }}
+          <span class="field-note">Optional note; blank hides the bar.</span></div>
+        <button class="btn-primary" type="submit">Save store settings</button>
+      </form>
+    </section>
+
+    <!-- Staff -->
+    <section class="panel">
+      <div class="panel-head"><h3>Staff access</h3></div>
+      <table class="dash-table">
+        <thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody>
+          {% for s in staff %}
+            <tr>
+              <td><b>{{ s.get_full_name|default:s.username }}</b>{% if s == request.user %} <span class="chip-sale">you</span>{% endif %}</td>
+              <td>{{ s.email|default:"—" }}</td>
+              <td>{% if s.is_superuser %}<span class="pill s-confirmed">Owner</span>{% else %}<span class="pill s-processing">Staff</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="od-hint">Add or remove staff accounts in <a href="{% url 'admin:index' %}" target="_blank">Django admin</a> (Users → staff status).</p>
+    </section>
+  </div>
+
+  <div class="pf-side">
+    <!-- My account -->
+    <section class="panel">
+      <div class="panel-head"><h3>My account</h3></div>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="form" value="account">
+        <div class="f-row"><label>First name</label>{{ account_form.first_name }}</div>
+        <div class="f-row"><label>Last name</label>{{ account_form.last_name }}</div>
+        <div class="f-row"><label>Email (login)</label>{{ account_form.email }}{{ account_form.email.errors }}</div>
+        <button class="btn-ghost" type="submit">Update account</button>
+      </form>
+    </section>
+
+    <!-- Password -->
+    <section class="panel">
+      <div class="panel-head"><h3>Change password</h3></div>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="form" value="password">
+        {% if password_form.non_field_errors %}<div class="form-err">{{ password_form.non_field_errors }}</div>{% endif %}
+        <div class="f-row"><label>New password</label>{{ password_form.new_password1 }}{{ password_form.new_password1.errors }}</div>
+        <div class="f-row"><label>Confirm password</label>{{ password_form.new_password2 }}{{ password_form.new_password2.errors }}</div>
+        <button class="btn-ghost" type="submit">Change password</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

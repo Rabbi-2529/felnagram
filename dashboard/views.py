@@ -4,8 +4,10 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login, logout
-from django.db.models import Count, DecimalField, Q, Sum
+from django.contrib.auth import (
+    authenticate, get_user_model, login, logout, update_session_auth_hash,
+)
+from django.db.models import Count, DecimalField, F, Q, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -602,3 +604,194 @@ def coupon_delete(request, pk):
         coupon.delete()
         messages.success(request, f'Deleted coupon “{code}”.')
     return redirect('dashboard:coupons')
+
+
+# ================================================================ A6: Reviews
+@staff_required
+def reviews_list(request):
+    status = request.GET.get('status', '')
+    qs = Review.objects.select_related('product', 'user').all()
+    if status == 'approved':
+        qs = qs.filter(is_approved=True)
+    elif status == 'pending':
+        qs = qs.filter(is_approved=False)
+    return render(request, 'dashboard/reviews.html', {
+        'active': 'reviews', 'page_title': 'Reviews', 'reviews': qs, 'status': status,
+        'count_all': Review.objects.count(),
+        'count_pending': Review.objects.filter(is_approved=False).count(),
+    })
+
+
+@staff_required
+def review_action(request, pk):
+    r = get_object_or_404(Review, pk=pk)
+    if request.method == 'POST':
+        a = request.POST.get('action')
+        if a == 'approve':
+            r.is_approved = True
+            r.save(update_fields=['is_approved'])
+            messages.success(request, 'Review approved.')
+        elif a == 'unapprove':
+            r.is_approved = False
+            r.save(update_fields=['is_approved'])
+            messages.success(request, 'Review hidden.')
+        elif a == 'delete':
+            r.delete()
+            messages.success(request, 'Review deleted.')
+    nxt = request.POST.get('next') or reverse('dashboard:reviews')
+    return redirect(nxt)
+
+
+# ================================================================ A6: Customers
+@staff_required
+def customers_list(request):
+    User = get_user_model()
+    search = request.GET.get('q', '').strip()
+    qs = User.objects.filter(is_staff=False).annotate(
+        order_count=Count('orders', distinct=True),
+        spent=Coalesce(Sum('orders__total'), 0, output_field=DecimalField(max_digits=12, decimal_places=2)),
+    ).order_by('-spent', '-date_joined')
+    if search:
+        qs = qs.filter(Q(username__icontains=search) | Q(email__icontains=search) |
+                       Q(first_name__icontains=search) | Q(last_name__icontains=search))
+    return render(request, 'dashboard/customers.html', {
+        'active': 'customers', 'page_title': 'Customers', 'customers': qs[:300],
+        'search': search, 'total': qs.count(),
+    })
+
+
+@staff_required
+def customer_detail(request, pk):
+    User = get_user_model()
+    customer = get_object_or_404(User, pk=pk)
+    orders = customer.orders.all().order_by('-created_at')
+    spent = sum((o.total for o in orders if o.is_paid), 0) or 0
+    return render(request, 'dashboard/customer_detail.html', {
+        'active': 'customers', 'page_title': customer.get_full_name() or customer.username,
+        'customer': customer, 'orders': orders,
+        'order_count': orders.count(),
+        'spent': spent,
+        'reviews': Review.objects.filter(user=customer).select_related('product'),
+    })
+
+
+# ================================================================ A7: Settings
+from django.contrib.auth.forms import SetPasswordForm  # noqa: E402
+from .forms import AccountForm, StoreSettingForm  # noqa: E402
+from .models import StoreSetting  # noqa: E402
+
+
+@staff_required
+def settings_page(request):
+    User = get_user_model()
+    setting = StoreSetting.load()
+    store_form = StoreSettingForm(instance=setting)
+    account_form = AccountForm(instance=request.user)
+    password_form = SetPasswordForm(request.user)
+
+    if request.method == 'POST':
+        which = request.POST.get('form')
+        if which == 'store':
+            store_form = StoreSettingForm(request.POST, instance=setting)
+            if store_form.is_valid():
+                store_form.save()
+                messages.success(request, 'Store settings saved.')
+                return redirect('dashboard:settings')
+        elif which == 'account':
+            account_form = AccountForm(request.POST, instance=request.user)
+            if account_form.is_valid():
+                account_form.save()
+                messages.success(request, 'Account updated.')
+                return redirect('dashboard:settings')
+        elif which == 'password':
+            password_form = SetPasswordForm(request.user, request.POST)
+            if password_form.is_valid():
+                password_form.save()
+                update_session_auth_hash(request, request.user)
+                messages.success(request, 'Password changed.')
+                return redirect('dashboard:settings')
+
+    return render(request, 'dashboard/settings.html', {
+        'active': 'settings', 'page_title': 'Settings',
+        'store_form': store_form, 'account_form': account_form,
+        'password_form': password_form,
+        'staff': User.objects.filter(is_staff=True).order_by('-is_superuser', 'username'),
+    })
+
+
+# ================================================================ A8: Reports
+import csv  # noqa: E402
+from datetime import datetime  # noqa: E402
+from django.http import HttpResponse  # noqa: E402
+
+
+def _report_range(request):
+    today = timezone.localdate()
+    try:
+        start = datetime.strptime(request.GET.get('from', ''), '%Y-%m-%d').date()
+    except ValueError:
+        start = today - timedelta(days=29)
+    try:
+        end = datetime.strptime(request.GET.get('to', ''), '%Y-%m-%d').date()
+    except ValueError:
+        end = today
+    if end < start:
+        start, end = end, start
+    return start, end
+
+
+@staff_required
+def reports_page(request):
+    start, end = _report_range(request)
+    orders = Order.objects.filter(created_at__date__gte=start, created_at__date__lte=end)
+    paid = orders.filter(is_paid=True)
+    agg = orders.aggregate(
+        revenue=Coalesce(Sum('total'), 0, output_field=DecimalField(max_digits=12, decimal_places=2)),
+        count=Count('id'))
+    units = OrderItem.objects.filter(order__in=orders).aggregate(u=Coalesce(Sum('quantity'), 0))['u']
+    avg = (agg['revenue'] / agg['count']) if agg['count'] else 0
+
+    # daily revenue series
+    by_day = {r['d']: r['v'] for r in orders.annotate(d=TruncDate('created_at'))
+              .values('d').annotate(v=Sum('total')).order_by('d')}
+    labels, values, cur = [], [], start
+    while cur <= end:
+        labels.append(cur.strftime('%d %b'))
+        values.append(float(by_day.get(cur, 0) or 0))
+        cur += timedelta(days=1)
+
+    status_rows = [(dict(OrderStatus.choices)[s['status']], s['n'], float(s['v'] or 0))
+                   for s in orders.values('status').annotate(n=Count('id'), v=Sum('total')).order_by('-n')]
+    top = (OrderItem.objects.filter(order__in=orders).values('product_name')
+           .annotate(qty=Sum('quantity'),
+                     rev=Sum(F('unit_price') * F('quantity'),
+                             output_field=DecimalField(max_digits=12, decimal_places=2)))
+           .order_by('-qty')[:10])
+
+    return render(request, 'dashboard/reports.html', {
+        'active': 'reports', 'page_title': 'Reports',
+        'start': start, 'end': end,
+        'revenue': agg['revenue'], 'order_count': agg['count'],
+        'paid_count': paid.count(), 'units': units, 'avg': avg,
+        'chart_labels': json.dumps(labels), 'chart_values': json.dumps(values),
+        'status_rows': status_rows, 'top': top,
+    })
+
+
+@staff_required
+def reports_export(request):
+    start, end = _report_range(request)
+    orders = Order.objects.filter(
+        created_at__date__gte=start, created_at__date__lte=end).order_by('created_at')
+    resp = HttpResponse(content_type='text/csv')
+    resp['Content-Disposition'] = f'attachment; filename="felnagram-orders-{start}_{end}.csv"'
+    w = csv.writer(resp)
+    w.writerow(['Order', 'Date', 'Customer', 'Phone', 'District', 'Payment',
+                'Paid', 'Status', 'Subtotal', 'Discount', 'Shipping', 'Total'])
+    for o in orders:
+        w.writerow([o.order_number, o.created_at.strftime('%Y-%m-%d %H:%M'),
+                    o.full_name, o.phone, o.district or o.city,
+                    o.get_payment_method_display(), 'Yes' if o.is_paid else 'No',
+                    o.get_status_display(), o.subtotal, o.discount,
+                    o.shipping_fee, o.total])
+    return resp
