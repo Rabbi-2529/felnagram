@@ -439,3 +439,6 @@ img { background: #f3f3f5; }
 .card-actions .qa-oos { flex: 1; text-align: center; background: rgba(20,20,26,.72); color: #fff;
   border-radius: 9px; font-size: 12px; font-weight: 600; padding: 10px; }
 @media (hover: none) { .card-actions { transform: translateY(0); opacity: 1; position: static; background: none; padding: 10px 14px 14px; } }
+
+.mail-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: #cfd3dc; font-size: 13.5px; }
+.mail-btn:hover { color: #fff; }

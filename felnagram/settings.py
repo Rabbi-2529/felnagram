@@ -88,6 +88,7 @@ TEMPLATES = [
                 'catalog.context_processors.brand',
                 'orders.context_processors.cart',
                 'dashboard.context_processors.badges',
+                'dashboard.context_processors.store',
             ],
         },
     },

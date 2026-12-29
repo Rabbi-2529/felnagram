@@ -25,9 +25,13 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <div class="topbar">
-    ✦ Free delivery over ৳2000 &nbsp;·&nbsp; Use code <strong>WELCOME10</strong> for 10% off your first order ✦
-  </div>
+  {% if STORE.announcement %}
+    <div class="topbar">✦ {{ STORE.announcement }} ✦</div>
+  {% elif STORE.free_shipping_threshold %}
+    <div class="topbar">✦ Free delivery over ৳{{ STORE.free_shipping_threshold|floatformat:"-2" }} &nbsp;·&nbsp; Use code <strong>WELCOME10</strong> for 10% off your first order ✦</div>
+  {% else %}
+    <div class="topbar">✦ Free delivery over ৳2000 &nbsp;·&nbsp; Use code <strong>WELCOME10</strong> for 10% off your first order ✦</div>
+  {% endif %}
   <header class="site-header">
     <div class="container">
       <div class="header-top">
@@ -87,10 +91,13 @@
              ready to help you dress well for less.</p>
           <div class="footer-help">
             <span>Got questions? Message us on WhatsApp</span>
-            <a class="wa-btn" href="https://wa.me/8801700000000" target="_blank" rel="noopener">
+            <a class="wa-btn" href="https://wa.me/{{ STORE_WA|default:'8801700000000' }}" target="_blank" rel="noopener">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.5 15.3L2 22l4.8-1.5A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-2.8.9.9-2.7-.2-.3A8 8 0 1112 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5.1-.4c0-.1 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.1-.4-.2z"/></svg>
-              +880 1700-000000
+              {{ STORE.support_phone|default:"+880 1700-000000" }}
             </a>
+            {% if STORE.support_email %}
+              <a class="mail-btn" href="mailto:{{ STORE.support_email }}">✉ {{ STORE.support_email }}</a>
+            {% endif %}
           </div>
           <form class="invoice-search" action="{% url 'storefront:track_order' %}" method="get">
             <label>Track invoice</label>
@@ -143,7 +150,7 @@
           <a href="#" aria-label="Facebook" title="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h2.5l.5-3H14v-1.5c0-.3.2-.5.5-.5H14z"/></svg></a>
           <a href="#" aria-label="Instagram" title="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
           <a href="#" aria-label="YouTube" title="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 00-2.1-2.1C18 5.5 12 5.5 12 5.5s-6 0-7.9.6A3 3 0 002 8.2 31 31 0 002 12a31 31 0 00.1 3.8 3 3 0 002.1 2.1c1.9.6 7.8.6 7.8.6s6 0 7.9-.6a3 3 0 002.1-2.1A31 31 0 0022 12a31 31 0 00-.1-3.8zM10 15V9l5.2 3z"/></svg></a>
-          <a href="https://wa.me/8801700000000" aria-label="WhatsApp" title="WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.5 15.3L2 22l4.8-1.5A10 10 0 1012 2zm4.4 12c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5.1-.4c0-.1 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.1-.4-.2z"/></svg></a>
+          <a href="https://wa.me/{{ STORE_WA|default:'8801700000000' }}" aria-label="WhatsApp" title="WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.5 15.3L2 22l4.8-1.5A10 10 0 1012 2zm4.4 12c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5.1-.4c0-.1 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.1-.4-.2z"/></svg></a>
         </div>
       </div>
     </div>
