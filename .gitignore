@@ -6,3 +6,6 @@ db.sqlite3
 /staticfiles/
 .env
 .DS_Store
+
+# Archives (never commit zipped builds)
+*.zip
