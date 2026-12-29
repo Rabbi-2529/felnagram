@@ -25,4 +25,10 @@ urlpatterns = [
     path('products/new/', views.product_create, name='product_create'),
     path('products/<int:pk>/', views.product_edit, name='product_edit'),
     path('products/<int:pk>/delete/', views.product_delete, name='product_delete'),
+
+    # A5 — Coupons
+    path('coupons/', views.coupons_list, name='coupons'),
+    path('coupons/new/', views.coupon_create, name='coupon_create'),
+    path('coupons/<int:pk>/', views.coupon_edit, name='coupon_edit'),
+    path('coupons/<int:pk>/delete/', views.coupon_delete, name='coupon_delete'),
 ]

@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h3>Discount coupons</h3>
+    <a class="btn-primary" href="{% url 'dashboard:coupon_create' %}">+ New coupon</a>
+  </div>
+  <table class="dash-table">
+    <thead>
+      <tr><th>Code</th><th>Discount</th><th class="r">Min spend</th><th class="r">Uses</th>
+        <th>Validity</th><th>State</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><b class="coup-code">{{ r.c.code }}</b></td>
+          <td>{% if r.c.kind == 'percent' %}{{ r.c.value|floatformat:"-2" }}% off
+              {% else %}৳{{ r.c.value|floatformat:"-2" }} off{% endif %}</td>
+          <td class="r">{% if r.c.min_spend %}৳{{ r.c.min_spend|floatformat:"-2" }}{% else %}—{% endif %}</td>
+          <td class="r">{{ r.c.used_count }}{% if r.c.max_uses %} / {{ r.c.max_uses }}{% else %} / ∞{% endif %}</td>
+          <td class="coup-valid">
+            {% if r.c.valid_from or r.c.valid_to %}
+              {{ r.c.valid_from|date:"d M Y"|default:"—" }} → {{ r.c.valid_to|date:"d M Y"|default:"—" }}
+            {% else %}Always{% endif %}
+          </td>
+          <td>
+            {% if r.live %}<span class="pill s-confirmed">Live</span>
+            {% elif r.expired %}<span class="pill s-cancelled">Expired</span>
+            {% elif r.maxed %}<span class="pill s-cancelled">Used up</span>
+            {% else %}<span class="pill s-pending">Inactive</span>{% endif %}
+          </td>
+          <td class="r nowrap">
+            <a class="mini" href="{% url 'dashboard:coupon_edit' r.c.id %}">Edit</a>
+            <button class="mini danger" form="cd-{{ r.c.id }}" type="submit">Del</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">No coupons yet. Create one to offer a discount code.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% for r in rows %}
+  <form id="cd-{{ r.c.id }}" method="post" action="{% url 'dashboard:coupon_delete' r.c.id %}" hidden
+        onsubmit="return confirm('Delete coupon “{{ r.c.code }}”? Orders that already used it keep their discount.')">
+    {% csrf_token %}</form>
+{% endfor %}
+{% endblock %}

@@ -539,3 +539,66 @@ def product_delete(request, pk):
             messages.error(request, f'Could not delete: {e}')
             return redirect('dashboard:product_edit', pk=pk)
     return redirect('dashboard:product_edit', pk=pk)
+
+
+# ================================================================ A5: Coupons
+from orders.models import Coupon  # noqa: E402
+from .forms import CouponForm  # noqa: E402
+
+
+@staff_required
+def coupons_list(request):
+    coupons = Coupon.objects.all().order_by('-id')
+    now = timezone.now()
+    rows = []
+    for c in coupons:
+        valid, _ = c.is_valid(c.min_spend, now)  # structural validity (ignores spend)
+        expired = bool(c.valid_to and now > c.valid_to)
+        maxed = bool(c.max_uses and c.used_count >= c.max_uses)
+        rows.append({'c': c, 'live': c.active and not expired and not maxed,
+                     'expired': expired, 'maxed': maxed})
+    return render(request, 'dashboard/coupons.html', {
+        'active': 'coupons', 'page_title': 'Coupons', 'rows': rows,
+    })
+
+
+@staff_required
+def coupon_create(request):
+    if request.method == 'POST':
+        form = CouponForm(request.POST)
+        if form.is_valid():
+            c = form.save()
+            messages.success(request, f'Coupon “{c.code}” created.')
+            return redirect('dashboard:coupons')
+    else:
+        form = CouponForm(initial={'kind': Coupon.Kind.PERCENT, 'active': True})
+    return render(request, 'dashboard/coupon_form.html', {
+        'active': 'coupons', 'page_title': 'New coupon', 'form': form, 'creating': True,
+    })
+
+
+@staff_required
+def coupon_edit(request, pk):
+    coupon = get_object_or_404(Coupon, pk=pk)
+    if request.method == 'POST':
+        form = CouponForm(request.POST, instance=coupon)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Coupon updated.')
+            return redirect('dashboard:coupons')
+    else:
+        form = CouponForm(instance=coupon)
+    return render(request, 'dashboard/coupon_form.html', {
+        'active': 'coupons', 'page_title': coupon.code, 'form': form,
+        'coupon': coupon, 'creating': False,
+    })
+
+
+@staff_required
+def coupon_delete(request, pk):
+    coupon = get_object_or_404(Coupon, pk=pk)
+    if request.method == 'POST':
+        code = coupon.code
+        coupon.delete()
+        messages.success(request, f'Deleted coupon “{code}”.')
+    return redirect('dashboard:coupons')

@@ -1,7 +1,8 @@
-"""Dashboard forms — Phase A2 (product management)."""
+"""Dashboard forms — Phase A2 (products) + A5 (coupons)."""
 from django import forms
 
 from catalog.models import Product, ProductImage, ProductVariant
+from orders.models import Coupon
 
 
 _TEXT = {'class': 'f-in'}
@@ -72,3 +73,45 @@ class ImageForm(forms.ModelForm):
             'alt_text': forms.TextInput(attrs={'class': 'f-in'}),
             'is_primary': forms.CheckboxInput(attrs=_CHK),
         }
+
+
+class CouponForm(forms.ModelForm):
+    class Meta:
+        model = Coupon
+        fields = ['code', 'kind', 'value', 'min_spend', 'active',
+                  'valid_from', 'valid_to', 'max_uses']
+        widgets = {
+            'code': forms.TextInput(attrs={'class': 'f-in', 'placeholder': 'e.g. WELCOME10',
+                                           'style': 'text-transform:uppercase'}),
+            'kind': forms.Select(attrs={'class': 'f-in'}),
+            'value': forms.NumberInput(attrs={'class': 'f-in', 'step': '0.01'}),
+            'min_spend': forms.NumberInput(attrs={'class': 'f-in', 'step': '0.01'}),
+            'active': forms.CheckboxInput(attrs={'class': 'f-chk'}),
+            'valid_from': forms.DateTimeInput(
+                attrs={'class': 'f-in', 'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+            'valid_to': forms.DateTimeInput(
+                attrs={'class': 'f-in', 'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+            'max_uses': forms.NumberInput(attrs={'class': 'f-in'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['valid_from'].input_formats = ['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S']
+        self.fields['valid_to'].input_formats = ['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M:%S']
+        self.fields['valid_from'].required = False
+        self.fields['valid_to'].required = False
+
+    def clean_code(self):
+        return self.cleaned_data['code'].strip().upper()
+
+    def clean(self):
+        data = super().clean()
+        kind, value = data.get('kind'), data.get('value')
+        if value is not None and value <= 0:
+            self.add_error('value', 'Value must be greater than zero.')
+        if kind == Coupon.Kind.PERCENT and value is not None and value > 100:
+            self.add_error('value', 'A percentage cannot exceed 100.')
+        vf, vt = data.get('valid_from'), data.get('valid_to')
+        if vf and vt and vt < vf:
+            self.add_error('valid_to', '“Valid to” must be after “valid from”.')
+        return data

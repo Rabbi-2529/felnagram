@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<a class="dash-back" href="{% url 'dashboard:coupons' %}">← All coupons</a>
+
+<div class="od-head">
+  <div><h2>{% if creating %}New coupon{% else %}Edit {{ coupon.code }}{% endif %}</h2></div>
+</div>
+
+{% if form.non_field_errors %}<div class="form-err">{{ form.non_field_errors }}</div>{% endif %}
+
+<form method="post" class="pf">
+  {% csrf_token %}
+  <div class="pf-grid">
+    <section class="panel">
+      <div class="panel-head"><h3>Code & discount</h3></div>
+      <div class="f-row"><label>Coupon code</label>{{ form.code }}{{ form.code.errors }}</div>
+      <div class="f-two">
+        <div class="f-row"><label>Type</label>{{ form.kind }}{{ form.kind.errors }}</div>
+        <div class="f-row"><label>Value <span id="val-hint" class="muted"></span></label>{{ form.value }}{{ form.value.errors }}</div>
+      </div>
+      <div class="f-row"><label>Minimum spend (৳)</label>{{ form.min_spend }}{{ form.min_spend.errors }}
+        <span class="field-note">0 = no minimum.</span></div>
+    </section>
+
+    <div class="pf-side">
+      <section class="panel">
+        <div class="panel-head"><h3>Validity window</h3></div>
+        <div class="f-row"><label>Valid from</label>{{ form.valid_from }}{{ form.valid_from.errors }}</div>
+        <div class="f-row"><label>Valid to</label>{{ form.valid_to }}{{ form.valid_to.errors }}</div>
+        <span class="field-note">Leave both blank for a code that never expires.</span>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Limits</h3></div>
+        <div class="f-row"><label>Max uses</label>{{ form.max_uses }}{{ form.max_uses.errors }}
+          <span class="field-note">0 = unlimited.</span></div>
+        <label class="f-check">{{ form.active }} Active</label>
+        {% if not creating %}<p class="od-hint">Used {{ coupon.used_count }} time{{ coupon.used_count|pluralize }} so far.</p>{% endif %}
+      </section>
+      <button class="btn-primary pf-save" type="submit">💾 {% if creating %}Create coupon{% else %}Save changes{% endif %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var kind = document.getElementById('id_kind'),
+        hint = document.getElementById('val-hint');
+    if (!kind || !hint) return;
+    function upd() { hint.textContent = kind.value === 'percent' ? '(%)' : '(৳)'; }
+    kind.addEventListener('change', upd); upd();
+  })();
+</script>
+{% endblock %}

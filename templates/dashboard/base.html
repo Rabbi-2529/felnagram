@@ -25,7 +25,8 @@
         <span class="ico">👕</span> Products</a>
       <a class="{% if active == 'couriers' %}on{% endif %}" href="{% url 'dashboard:couriers' %}">
         <span class="ico">🚚</span> Couriers</a>
-      <span class="soon"><span class="ico">🏷️</span> Coupons <em>soon</em></span>
+      <a class="{% if active == 'coupons' %}on{% endif %}" href="{% url 'dashboard:coupons' %}">
+        <span class="ico">🏷️</span> Coupons</a>
       <span class="soon"><span class="ico">★</span> Reviews <em>soon</em></span>
       <span class="soon"><span class="ico">👥</span> Customers <em>soon</em></span>
       <span class="soon"><span class="ico">⚙</span> Settings <em>soon</em></span>
